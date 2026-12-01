@@ -224,6 +224,13 @@ class TestMapear(unittest.TestCase):
             det = mapear.detectar(Path(tmp) / "py")
             self.assertIn("python", det["ferramentas"])
             self.assertEqual(det["comandos"]["testar"], "python -m unittest discover -s tests")
+            # Repositório só com um plugin WordPress: perfil wordpress e phpcs do composer.
+            wp = Path(tmp) / "meu-plugin"
+            gravar(wp / "meu-plugin.php", "<?php\n/**\n * Plugin Name: Meu plugin\n */\n")
+            gravar(wp / "composer.json", json.dumps({"require-dev": {"wp-coding-standards/wpcs": "^3"}}))
+            det = mapear.detectar(wp)
+            self.assertEqual(det["perfil"], "wordpress")
+            self.assertEqual(det["comandos"]["lint"], "composer exec -- phpcs -q --report=emacs {arquivo}")
 
     def test_mapear_nao_sobrescreve(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -620,6 +627,10 @@ class TestHooks(unittest.TestCase):
         self.assertEqual(r("Read", self.raiz / ".env.example"), 0)
         self.assertEqual(r("Read", self.raiz / "wp-config.php"), 2)
         self.assertEqual(r("Read", self.raiz / "wp-config-sample.php"), 0)
+        self.assertEqual(r("Edit", self.raiz / "wp-includes" / "functions.php"), 2)
+        self.assertEqual(r("Write", self.raiz / "site" / "wp-admin" / "index.php"), 2)
+        self.assertEqual(r("Read", self.raiz / "wp-includes" / "functions.php"), 0)
+        self.assertEqual(r("Edit", self.raiz / "wp-content" / "plugins" / "loja" / "loja.php"), 0)
         self.assertEqual(r("Edit", self.raiz / "docs" / "01-visao.md"), 0)
         mp.aprovar(self.p, ["docs/01-visao.md"], forcar=True)
         self.assertEqual(r("Edit", self.raiz / "docs" / "01-visao.md"), 2)

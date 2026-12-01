@@ -59,7 +59,7 @@ Todos usam `model: inherit` (o mesmo modelo da sessão), para não perder qualid
 | SessionStart | `contexto_sessao.py` | Injeta um resumo compacto: documentos com lacunas, aprovados, lembrete das regras |
 | UserPromptSubmit | `registrar_atividade.py prompt` | Registra o horário em `.prumo/atividade.log` (para `prumo horas`) |
 | PreToolUse (Bash/PowerShell) | `guarda_comandos.py` | Bloqueia `rm -rf` amplo, `git push --force`, `git reset --hard`, `DROP`/`TRUNCATE`, resets de banco (inclusive `wp db reset/drop`, `wp site empty` e `wp search-replace` sem `--dry-run`), `curl \| sh`, leitura de `.env`, publicação de pacotes e alteração por shell (`sed -i`, `>`, `mv`, `Set-Content`...) de documentos aprovados ou gerados |
-| PreToolUse (Read/Edit/Write) | `guarda_arquivos.py` | Bloqueia leitura/edição de segredos (`.env`, chaves, `wp-config.php`), edição de documentos aprovados e de arquivos gerados, mudanças na lista de aprovados e escrita de segredos (chaves, tokens) ou de CPF/cartão reais em `docs/` |
+| PreToolUse (Read/Edit/Write) | `guarda_arquivos.py` | Bloqueia leitura/edição de segredos (`.env`, chaves, `wp-config.php`), edição de documentos aprovados, de arquivos gerados e do núcleo do WordPress (`wp-admin/`, `wp-includes/`), mudanças na lista de aprovados e escrita de segredos (chaves, tokens) ou de CPF/cartão reais em `docs/` |
 | PostToolUse (Edit/Write) | `pos_edicao.py` | Registra a alteração, formata o arquivo e roda o lint (erros voltam ao Claude; lint não instalado é ignorado em silêncio) |
 | Stop | `registrar_atividade.py stop` | Registra o fim da resposta |
 | Stop | `revisao_pos_mudanca.py` | Em mudança significativa, exige atualizar a documentação e revisar a segurança |

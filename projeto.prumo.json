@@ -68,14 +68,14 @@
     "ferramentas_extras": []
   },
   "mapeamento": {
-    "em": "2026-12-01T17:29:06+00:00",
+    "em": "2026-12-01T17:51:02+00:00",
     "stack": "Python + PowerShell",
     "perfil_sugerido": "automacao-bot",
     "ferramentas": [
       "python"
     ],
     "gerenciador": "pip",
-    "arquivos": 231
+    "arquivos": 240
   },
   "docs_ignorar": [
     "agentes-skills-hooks.md",

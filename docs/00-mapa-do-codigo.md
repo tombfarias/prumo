@@ -9,7 +9,7 @@
 | Stack detectada | Python + PowerShell |
 | Perfil sugerido | automacao-bot |
 | Gerenciador de pacotes | pip |
-| Arquivos lidos | 231 |
+| Arquivos lidos | 240 |
 | Pastas de código | `.githooks`, `prumo_cli`, `templates`, `tests`, `tools` |
 | Git | sim |
 
