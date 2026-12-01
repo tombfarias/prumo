@@ -53,7 +53,7 @@ com `<<metaclass>>`/`<<stereotype>>`. Qualquer documento pode ser incluído num 
 
 ### Perfil `wordpress`
 
-O repositório guarda só o código do projeto: `wp-content/themes/<slug>/` (tema de blocos, apresentação) e `wp-content/plugins/<slug>-funcionalidades/` (tipos de post, campos, blocos, REST, WooCommerce). Os comandos sugeridos usam `composer exec -- phpcbf`/`phpcs` (WordPress Coding Standards, só arquivos `.php`) e `composer test`. A skill `desenvolver-wordpress`, instalada só neste perfil, traz `composer.json`, `phpcs.xml.dist` e `.wp-env.json` prontos, padrões de tema/plugin, WooCommerce (HPOS, CRUD, checkout em blocos) e segurança. O hook bloqueia leitura de `wp-config.php` e comandos destrutivos do WP-CLI.
+O repositório guarda só o código do projeto: `wp-content/themes/<slug>/` (tema de blocos, apresentação) e `wp-content/plugins/<slug>-funcionalidades/` (tipos de post, campos, blocos, REST, WooCommerce). Os comandos sugeridos usam `composer exec -- phpcbf`/`phpcs` (WordPress Coding Standards, só arquivos `.php`) e `composer test`. A skill `desenvolver-wordpress`, instalada só neste perfil, traz `composer.json`, `phpcs.xml.dist` e `.wp-env.json` prontos, padrões de tema/plugin, WooCommerce (HPOS, CRUD, checkout em blocos) e segurança. O hook bloqueia leitura de `wp-config.php`, edição do núcleo (`wp-admin/`, `wp-includes/`) e comandos destrutivos do WP-CLI. `prumo mapear` reconhece WordPress pela instalação (`wp-config.php`, `wp-content/`) ou por um repositório só de tema (`style.css` com `Theme Name:`) ou de plugin (`Plugin Name:`), e sugere este perfil.
 
 Documentos que o perfil não traz podem ser adicionados a qualquer momento: `prumo doc --listar` e `prumo doc <id>`.
 
