@@ -1,5 +1,6 @@
 """Criação e manutenção de projetos: perfis, documentos, kit de agentes, aprovações e registros."""
 
+import fnmatch
 import json
 import re
 import shutil
@@ -103,9 +104,13 @@ class Projeto:
         if not self.docs.is_dir():
             return []
         saida = []
+        # Documentação que o projeto já tinha (manuais, guias): fora da validação e da rastreabilidade.
+        ignorar = self.config.get("docs_ignorar") or []
         for arq in sorted(self.docs.rglob("*.md")):
             rel = arq.relative_to(self.docs)
             if rel.parts[0] == "diagramas" or arq.name in IGNORAR_DOCS or arq.name.startswith("_"):
+                continue
+            if any(fnmatch.fnmatch(rel.as_posix(), padrao) for padrao in ignorar):
                 continue
             saida.append(arq)
         return saida
@@ -534,7 +539,7 @@ def _criar(destino, perfil, freelancer, nome, cliente, stack, autor, usar_figma,
 
 
 def _limpar_exemplos_orfaos(projeto, arquivos=None):
-    """Nos modelos, exemplos citam IDs de documentos que o perfil pode não ter (ex.: UC-001 no perfil mínimo).
+    """Nos modelos, exemplos citam IDs de documentos que o perfil pode não ter (ex.: UC-NNN no perfil mínimo).
     Só mexe nos arquivos que o Prumo acabou de gravar (num projeto existente, os docs do cliente ficam intactos)."""
     from . import rastreio
     orfaos = set(rastreio.analisar_projeto(projeto).indefinidos())
@@ -583,10 +588,12 @@ def adicionar_documento(projeto, doc_id):
 
 def _caminho_doc(projeto, arquivo):
     p = Path(arquivo)
-    candidatos = [p if p.is_absolute() else Path.cwd() / p, projeto.raiz / p, projeto.docs / p,
-                  projeto.docs / (str(p) + ".md")]
+    # O projeto vem antes da pasta atual: com --projeto, a pasta atual pode ser outro projeto com o mesmo docs/.
+    candidatos = [projeto.raiz / p, projeto.docs / p, projeto.docs / (str(p) + ".md"),
+                  p if p.is_absolute() else Path.cwd() / p]
+    raiz = projeto.raiz.resolve()
     for c in candidatos:
-        if c.exists() and c.is_file():
+        if c.exists() and c.is_file() and (c.resolve() == raiz or raiz in c.resolve().parents):
             return c.resolve()
     raise ErroPrumo(f"Documento não encontrado: {arquivo}")
 

@@ -52,6 +52,8 @@ Instala o Prumo num projeto **que já tem código**. Lê a pasta (sem executar n
 
 - grava `docs/00-mapa-do-codigo.md` (gerado; não edite) e `projeto.prumo.json` com os comandos já preenchidos;
 - cria os documentos do perfil, o kit do Claude e o `AGENTS.md` **só onde não existe nada**. `CLAUDE.md`, `AGENTS.md` e `.gitignore` do cliente ficam intactos e ganham só um bloco `<!-- prumo:inicio -->…<!-- prumo:fim -->` no fim (com `@CLAUDE.prumo.md`/`@AGENTS.prumo.md`); o `.claude/settings.json` existente é mesclado (permissões e hooks somados);
+- registra o Markdown que já existia em `docs/` em `docs_ignorar` (fora da validação e da rastreabilidade); no `.gitignore` o bloco usa `# prumo:inicio`/`# prumo:fim`;
+- Python sem manifesto conta como Python; testes só com `unittest` em `tests/` viram `python -m unittest discover -s tests`;
 - não cria git nem commit.
 
 Depois, `/mapear-projeto-existente` (ou `prumo claude mapear`) descreve o sistema como ele é hoje nos documentos, citando o arquivo de origem de cada item.
@@ -109,7 +111,7 @@ Erros: documento aprovado alterado ou ausente, Mermaid inválido, ID citado e n�
 `--estrito` transforma avisos em erros (exceto os de estilo) (útil antes de enviar ao cliente). `--mmdc` valida cada diagrama com o mermaid-cli.
 
 ### `prumo rastreabilidade`
-Gera `docs/rastreabilidade.md`: requisitos → casos de uso → histórias → testes → código, regras de negócio, casos de uso com telas e histórias, e a lista de problemas. Veja [Rastreabilidade](rastreabilidade.md).
+Gera `docs/rastreabilidade.md`: requisitos → casos de uso → histórias → testes → código, regras de negócio, casos de uso com telas e histórias, e a lista de problemas. Veja [Rastreabilidade](ids-e-rastreabilidade.md).
 
 ### `prumo contexto ID [ID...] [--profundidade N]`
 Imprime só os blocos ligados aos IDs (por exemplo, a história, seus casos de uso, requisitos, regras, telas e testes) e os arquivos de código que os citam. Feito para alimentar agentes gastando poucos tokens.

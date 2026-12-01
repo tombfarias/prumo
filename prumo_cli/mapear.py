@@ -221,7 +221,9 @@ def detectar(pasta):
         if not comandos["lint"] and "lint" in scripts:
             comandos["lint"] = f"{rodar} lint"
 
-    if "python" in ferramentas or "manage.py" in nomes_raiz:
+    # Projeto Python sem manifesto (só biblioteca padrão): a linguagem predominante basta.
+    so_stdlib = bool(linguagens) and linguagens[0][0] == "Python" and "python" not in ferramentas
+    if "python" in ferramentas or "manage.py" in nomes_raiz or so_stdlib:
         if "python" not in ferramentas:
             ferramentas.append("python")
         deps_py, texto_py = _deps_python(raiz)
@@ -246,6 +248,12 @@ def detectar(pasta):
                 comandos["testar"] = f"{prefixo}python manage.py test"
             elif "tests" in pastas_topo:
                 comandos["testar"] = f"{prefixo}python -m pytest -q"
+                # Sem pytest declarado e testes só com unittest: o executor da biblioteca padrão.
+                caminhos = [a for a in arquivos if a.startswith("tests/") and a.endswith(".py")][:50]
+                testes = [_ler_texto(raiz / a, 50_000) for a in caminhos]
+                importa = lambda m: any(re.search(rf"^\s*(import|from) {m}\b", t, flags=re.M) for t in testes)
+                if importa("unittest") and not importa("pytest"):
+                    comandos["testar"] = f"{prefixo}python -m unittest discover -s tests"
 
     if "composer.json" in nomes_raiz:
         comp = ler_json(raiz / "composer.json", {}) or {}
@@ -448,19 +456,29 @@ def _texto_mapa(det, prumo, proteger):
 INICIO, FIM = "<!-- prumo:inicio -->", "<!-- prumo:fim -->"
 
 
+def _marcadores(caminho):
+    """Marcadores do bloco do Prumo: comentário HTML no Markdown, `#` nos demais (.gitignore)."""
+    if Path(caminho).suffix.lower() == ".md":
+        return INICIO, FIM
+    return "# prumo:inicio", "# prumo:fim"
+
+
 def mesclar_bloco(caminho, bloco):
     """Acrescenta (ou atualiza) um bloco entre marcadores no fim de um arquivo do cliente, sem mexer no resto."""
     caminho = Path(caminho)
-    novo = f"{INICIO}\n{bloco.strip()}\n{FIM}\n"
+    inicio, fim = _marcadores(caminho)
+    novo = f"{inicio}\n{bloco.strip()}\n{fim}\n"
     if not caminho.exists():
         gravar(caminho, novo)
         return "criado"
     texto = ler(caminho)
-    if INICIO in texto and FIM in texto:
-        antes, resto = texto.split(INICIO, 1)
-        depois = resto.split(FIM, 1)[1].lstrip("\n")
-        gravar(caminho, antes + novo + depois)
-        return "atualizado"
+    # Versões antigas usavam o comentário HTML também no .gitignore: o bloco é trocado pelo novo formato.
+    for ini, f in ((inicio, fim), (INICIO, FIM)):
+        if ini in texto and f in texto:
+            antes, resto = texto.split(ini, 1)
+            depois = resto.split(f, 1)[1].lstrip("\n")
+            gravar(caminho, antes + novo + depois)
+            return "atualizado"
     gravar(caminho, texto.rstrip("\n") + "\n\n" + novo)
     return "acrescentado"
 
@@ -507,12 +525,14 @@ def mapear_projeto(pasta, perfil_id=None, nome=None, cliente="", stack=None, aut
                    python=None, hooks_via=None, figma=None, idioma=None):
     """Instala o Prumo num projeto que já tem código: detecta, cria só o que falta e mescla o resto."""
     from . import projeto as mp
-    from .util import comando_prumo
 
     raiz = Path(pasta).resolve()
     det = detectar(raiz)
     if det["ja_e_prumo"]:
         return atualizar_mapa(mp.Projeto(raiz), det)
+    # Markdown que já estava em docs/ é do cliente: a validação e a rastreabilidade não o leem.
+    docs = raiz / "docs"
+    ja_existiam = sorted(a.relative_to(docs).as_posix() for a in docs.rglob("*.md")) if docs.is_dir() else []
     perfil_id = perfil_id or det["perfil"]
     cmds = dict(det["comandos"])
     cmds.update({k: v for k, v in (comandos or {}).items() if v is not None})
@@ -521,14 +541,24 @@ def mapear_projeto(pasta, perfil_id=None, nome=None, cliente="", stack=None, aut
         figma=figma, git=False, python=python, hooks_via=hooks_via, forcar=True, existente=True,
         comandos=cmds, pastas_codigo=det["pastas_codigo"], ferramentas=det["ferramentas"], idioma=idioma,
     )
+    ignorar = [r for r in ja_existiam if f"docs/{r}" not in projeto.config.get("documentos", [])]
+    if ignorar:
+        projeto.config["docs_ignorar"] = ignorar
     projeto.config["mapeamento"] = _resumo_mapeamento(det)
     projeto.salvar()
-    gravar(raiz / MAPA, texto_mapa(det, comando_prumo(projeto.config.get("python")), projeto.idioma))
+    gravar(raiz / MAPA, texto_mapa(det, _comando_mapa(projeto), projeto.idioma))
     return projeto, det
 
 
+def _comando_mapa(projeto):
+    """Comando citado no mapa. No repositório do próprio Prumo, o relativo: o caminho local não vai para o git."""
+    from .util import RAIZ_KIT, comando_prumo
+    if projeto.raiz.resolve() == Path(RAIZ_KIT).resolve():
+        return f'{projeto.config.get("python") or "python"} prumo.py'
+    return comando_prumo(projeto.config.get("python"))
+
+
 def atualizar_mapa(projeto, det=None):
-    from .util import comando_prumo
     det = det or detectar(projeto.raiz)
     projeto.config["mapeamento"] = _resumo_mapeamento(det)
     atuais = projeto.config.setdefault("comandos", {})
@@ -536,7 +566,7 @@ def atualizar_mapa(projeto, det=None):
         if v and not atuais.get(k):
             atuais[k] = v
     projeto.salvar()
-    gravar(projeto.raiz / MAPA, texto_mapa(det, comando_prumo(projeto.config.get("python")), projeto.idioma))
+    gravar(projeto.raiz / MAPA, texto_mapa(det, _comando_mapa(projeto), projeto.idioma))
     return projeto, det
 
 

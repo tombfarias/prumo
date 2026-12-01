@@ -1,0 +1,100 @@
+{
+  "prumo": "0.1.0",
+  "projeto": "Prumo",
+  "slug": "prumo",
+  "idioma": "pt-BR",
+  "cliente": "",
+  "autor": "tombfarias",
+  "perfil": "minimo",
+  "stack": "Python + PowerShell",
+  "criado_em": "2026-12-01T17:24:05+00:00",
+  "python": "python",
+  "hooks_absolutos": false,
+  "hooks_via": "python",
+  "documentos": [
+    "docs/00-mapa-do-codigo.md",
+    "docs/01-visao.md",
+    "docs/02-requisitos.md",
+    "docs/03-casos-de-uso.md",
+    "docs/04-uml/sequencia.md",
+    "docs/08-backlog.md",
+    "docs/08-backlog.md",
+    "docs/09-plano-de-testes.md",
+    "docs/12-seguranca.md"
+  ],
+  "aprovados": {},
+  "comandos": {
+    "formatar": "",
+    "lint": "",
+    "testar": "python -m unittest discover -s tests"
+  },
+  "comandos_sugeridos": {
+    "formatar": "",
+    "lint": "",
+    "testar": "python -m unittest discover -s tests"
+  },
+  "ferramentas": [
+    "python"
+  ],
+  "existente": true,
+  "hooks": {
+    "registrar_horas": true,
+    "testes_ao_parar": false,
+    "comandos_permitidos": [],
+    "revisao_pos_mudanca": true,
+    "limite_arquivos": 3,
+    "limite_linhas": 80,
+    "caminhos_sensiveis": [],
+    "extensoes_lint": []
+  },
+  "pastas_codigo": [
+    "prumo_cli",
+    ".githooks",
+    "tools",
+    "powershell"
+  ],
+  "figma": {
+    "ativo": false,
+    "arquivo": "",
+    "telas": {}
+  },
+  "orcamento": {
+    "valor_hora": null,
+    "contingencia_percentual": null
+  },
+  "claude": {
+    "modelo": "",
+    "max_turnos": null,
+    "ferramentas_extras": []
+  },
+  "mapeamento": {
+    "em": "2026-12-01T17:29:06+00:00",
+    "stack": "Python + PowerShell",
+    "perfil_sugerido": "automacao-bot",
+    "ferramentas": [
+      "python"
+    ],
+    "gerenciador": "pip",
+    "arquivos": 231
+  },
+  "docs_ignorar": [
+    "agentes-skills-hooks.md",
+    "arquitetura-do-prumo.md",
+    "comandos.md",
+    "configuracao.md",
+    "economia-de-tokens.md",
+    "executavel.md",
+    "figma.md",
+    "fluxo-de-trabalho.md",
+    "formulario-de-especificacao.md",
+    "guia-de-escrita.md",
+    "guia-rapido.md",
+    "ids-e-rastreabilidade.md",
+    "instalacao.md",
+    "interface-grafica.md",
+    "perfis-e-modelos.md",
+    "powershell-e-claude.md",
+    "seguranca-e-mudancas.md",
+    "solucao-de-problemas.md"
+  ]
+}

@@ -19,6 +19,15 @@ rastreabilidade e um kit de agentes (skills, subagentes, hooks) para o Claude Co
 - `tools/cores.py` — verifica a paleta da interface (contraste WCAG e daltonismo); roda nos testes. `tools/i18n.py` — lista textos sem tradução no catálogo.
 - `powershell/` — módulo `Prumo.psm1` e instalador. `build.ps1` — executáveis. `.github/workflows/ci.yml` — testes e build.
 
+## Especificação do próprio Prumo
+
+O Prumo se documenta com ele mesmo (projeto mapeado). Fonte: `especificacao.prumo.json`; documentos: `docs/00`–`12`, `docs/adr/`.
+Para uma tarefa, leia só a trilha: `python prumo.py contexto RF-008` (não o `docs/` inteiro).
+
+- Funcionalidade nova: acrescente-a em `especificacao.prumo.json` (origem `Código: arquivo` se já existe; senão vira HU),
+  rode `python prumo.py gerar`, complete as lacunas e rode `python prumo.py validar` (0 erros e 0 avisos) e `python prumo.py rastreabilidade`.
+- Decisão de arquitetura: `python prumo.py adr "título"`. Manual novo em `docs/`: acrescente-o em `projeto.prumo.json` → `docs_ignorar`.
+
 ## Regras
 
 - **O repositório é público (licença MIT).** Nada pessoal do autor ou da máquina dele vai para o GitHub (arquivos, commits, PRs, issues, releases): siga a skill `projeto-publico`. Em cada clone, `python .githooks/privacidade.py instalar`; nunca use `--no-verify`.

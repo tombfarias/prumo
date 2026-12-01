@@ -218,11 +218,21 @@ class TestMapear(unittest.TestCase):
             det = mapear.detectar(Path(tmp) / "go")
             self.assertEqual((det["perfil"], det["stack"]), ("api-rest", "Go + Gin"))
             self.assertEqual(det["comandos"]["testar"], "go test ./...")
+            # Python só com biblioteca padrão (sem manifesto) e testes em unittest.
+            gravar(Path(tmp) / "py" / "app" / "main.py", "print('oi')\n")
+            gravar(Path(tmp) / "py" / "tests" / "test_main.py", "import unittest\n")
+            det = mapear.detectar(Path(tmp) / "py")
+            self.assertIn("python", det["ferramentas"])
+            self.assertEqual(det["comandos"]["testar"], "python -m unittest discover -s tests")
 
     def test_mapear_nao_sobrescreve(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = self._existente(tmp)
+            gravar(raiz / "docs" / "manual.md", "# Manual\n\nCampo [PREENCHER] citado como exemplo.\n")
             p, det = mapear.mapear_projeto(raiz, cliente="Cliente")
+            self.assertEqual(p.config["docs_ignorar"], ["manual.md"])  # documentação do cliente fica fora da validação
+            self.assertNotIn(raiz / "docs" / "manual.md", p.arquivos_docs())
+            self.assertIn("# prumo:inicio", ler(raiz / ".gitignore"))  # comentário de .gitignore, não HTML
             self.assertEqual(ler(raiz / "README.md"), "# Loja do cliente\n")
             self.assertEqual(ler(raiz / "docs" / "01-visao.md"), "visão escrita pelo cliente\n")
             claude_md = ler(raiz / "CLAUDE.md")
@@ -244,6 +254,7 @@ class TestMapear(unittest.TestCase):
             # de novo: idempotente (atualiza o mapa, não duplica blocos nem hooks)
             mapear.mapear_projeto(raiz)
             self.assertEqual(ler(raiz / "CLAUDE.md").count("prumo:inicio"), 1)
+            self.assertEqual(ler(raiz / ".gitignore").count("prumo:inicio"), 1)
             settings2 = json.loads(ler(raiz / ".claude" / "settings.json"))
             self.assertEqual(len(settings2["hooks"]["PreToolUse"]), len(settings["hooks"]["PreToolUse"]))
 
@@ -1297,6 +1308,26 @@ class TestGeracao(unittest.TestCase):
             self.assertNotIn("(texto meu)", ler(arq))
             with self.assertRaises(ErroPrumo):
                 geracao.gerar(p, sobrescrever=["rf"])
+
+    def test_projeto_mapeado_marcador_no_texto_e_escopo_por_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "web-fullstack")
+            dados = copy.deepcopy(FORMULARIO)
+            # Já implementada (mapeada do código): não vira épico nem história.
+            dados["funcionalidades"][0]["origem"] = "Código: src/produtos.ts"
+            dados["glossario"] = [{"termo": "Bloco", "definicao": "texto entre <!-- prumo:gerado:x --> e <!-- prumo:gerado:fim -->"}]
+            formulario.salvar(p, dados)
+            geracao.gerar(p)
+            self.assertNotIn("### HU-001", ler(p.raiz / "docs/08-backlog.md"))
+            self.assertIn("### HU-002", ler(p.raiz / "docs/08-backlog.md"))
+            # Um marcador citado no formulário não fecha o bloco antes da hora: gerar de novo não muda nada.
+            self.assertIn("&lt;!-- prumo:gerado:fim", ler(p.raiz / "docs/02-requisitos.md"))
+            self.assertEqual(geracao.gerar(p)["alterados"], [])
+            # Dentro do escopo cita só os IDs por grupo; as ações ficam em "Principais capacidades".
+            visao = ler(p.raiz / "docs/01-visao.md")
+            escopo = visao.split("prumo:gerado:dentro-do-escopo", 1)[1].split("prumo:gerado:fim", 1)[0]
+            self.assertIn("RF-001", escopo)
+            self.assertNotIn("cadastrar", escopo.lower())
 
     def test_lista_esvaziada_volta_ao_exemplo_e_documento_antigo_intocado(self):
         with tempfile.TemporaryDirectory() as tmp:

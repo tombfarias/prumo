@@ -266,6 +266,12 @@ e módulos, plano de testes, entrega, critérios de aceite e textos de convencim
   na visão e na proposta e não gera HU.
 - **Épicos:** cada `grupo` vira um EP, na ordem em que aparece; funcionalidades sem grupo vão para "Funcionalidades
   principais".
+- **Visão sem repetição:** "Principais capacidades" lista as ações por grupo; "Dentro do escopo" cita só os IDs
+  por grupo (o texto completo está em `02-requisitos`).
+- **Projeto mapeado:** funcionalidade com origem `Código: arquivo` já existe; entra nos requisitos e na visão, mas
+  não vira épico nem história. Só o trabalho novo vai para o backlog.
+- **Marcadores no texto:** `<!-- prumo:` digitado no formulário é gravado como `&lt;!-- prumo:`, para não fechar o
+  bloco antes da hora.
 - **Entidades → diagramas:** nomes em MAIÚSCULAS sem acento no ER; `1:N` → `||--o{`, `N:1` → `}o--||`, `1:1` →
   `||--||` (FK única), `N:N` → tabela associativa `a_b` com as duas FKs; chave `id` e chaves estrangeiras criadas a
   partir das relações; `unico` → `UK`.
