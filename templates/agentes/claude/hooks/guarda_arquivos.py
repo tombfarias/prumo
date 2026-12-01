@@ -30,6 +30,12 @@ def eh_segredo(caminho):
     return nome in {"credentials.json", "secrets.json", "service-account.json", "wp-config.php"} or nome.startswith("service-account")
 
 
+def eh_nucleo_wordpress(rel):
+    """wp-admin/ e wp-includes/ (em qualquer nível): núcleo do WordPress."""
+    partes = PurePath(rel).parts
+    return any(p in ("wp-admin", "wp-includes") for p in partes[:-1])
+
+
 def texto_novo(dados):
     partes = [str(dados.get("content") or ""), str(dados.get("new_string") or "")]
     partes += [str(e.get("new_string") or "") for e in dados.get("edits") or [] if isinstance(e, dict)]
@@ -92,6 +98,12 @@ def main():
     if gerado:
         rel = gerado
         bloquear(f"'{rel}' é gerado automaticamente. Não edite: rode `{GERADOS[rel]}`.")
+
+    if eh_nucleo_wordpress(rel):
+        bloquear(
+            f"'{rel}' é do núcleo do WordPress e é substituído a cada atualização. "
+            "Não edite: use um hook (add_action/add_filter) no plugin ou no tema do projeto."
+        )
 
     verificar_dados_sensiveis(rel, dados, config)
 

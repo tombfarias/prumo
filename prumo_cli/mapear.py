@@ -159,6 +159,14 @@ def _deps_python(raiz):
     return nomes, texto
 
 
+def _eh_tema_ou_plugin_wp(raiz, nomes_raiz):
+    """Repositório só com um tema (style.css com "Theme Name:") ou um plugin (PHP da raiz com "Plugin Name:")."""
+    if "style.css" in nomes_raiz and re.search(r"(?i)theme name\s*:", _ler_texto(raiz / "style.css", 2000)):
+        return True
+    php_raiz = sorted(n for n in nomes_raiz if n.endswith(".php"))[:10]
+    return any(re.search(r"(?i)plugin name\s*:", _ler_texto(raiz / n, 2000)) for n in php_raiz)
+
+
 def detectar(pasta):
     """Lê a pasta (sem executar nada) e devolve linguagens, stack, comandos, pastas e arquivos-chave."""
     raiz = Path(pasta).resolve()
@@ -258,8 +266,17 @@ def detectar(pasta):
             comandos["formatar"] = comandos["formatar"] or "./vendor/bin/pint {arquivo}"
         if "laravel" in frameworks:
             comandos["testar"] = comandos["testar"] or "php artisan test"
-    if "wp-config.php" in nomes_raiz or "wp-content" in pastas_topo or any(a.endswith("/style.css") and "wp-content/themes/" in a for a in arquivos[:5000]):
+    if "wp-config.php" in nomes_raiz or "wp-content" in pastas_topo or _eh_tema_ou_plugin_wp(raiz, nomes_raiz) \
+            or any(a.endswith("/style.css") and "wp-content/themes/" in a for a in arquivos[:5000]):
         achou(("wordpress", "site"))
+        comp = ler_json(raiz / "composer.json", {}) if "composer.json" in nomes_raiz else {}
+        comp = comp if isinstance(comp, dict) else {}
+        deps_php = {**(comp.get("require") or {}), **(comp.get("require-dev") or {})}
+        if any("phpcs" in d or "coding-standards" in d for d in deps_php):
+            # Mesmos comandos do perfil WordPress (phpcs com WordPress Coding Standards).
+            comandos["formatar"] = comandos["formatar"] or "composer exec -- phpcbf -q {arquivo}"
+            comandos["lint"] = comandos["lint"] or "composer exec -- phpcs -q --report=emacs {arquivo}"
+        comandos["lint"] = comandos["lint"] or "php -l {arquivo}"
 
     for manifesto, mapa in FRAMEWORKS_TEXTO.items():
         if manifesto in nomes_raiz:
@@ -335,6 +352,8 @@ def texto_stack(det):
 
 def perfil_sugerido(det):
     camadas = {f["camada"] for f in det["frameworks"]}
+    if any(f["id"] == "wordpress" for f in det["frameworks"]):
+        return "wordpress"
     if "mobile" in camadas:
         return "app-mobile"
     if "site" in camadas and not camadas & {"backend", "web", "orm", "banco"}:
