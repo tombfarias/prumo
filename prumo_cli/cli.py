@@ -7,7 +7,7 @@ import runpy
 import sys
 from pathlib import Path
 
-from . import i18n, claude, entrevista, figma, geracao, mapear, formulario, gestao, projeto as mod_projeto, rastreio, seguranca, validacao
+from . import i18n, claude, entrevista, figma, geracao, mapear, formulario, gestao, projeto as mod_projeto, rastreio, resumo, seguranca, validacao
 from .util import (
     CONGELADO, RAIZ_KIT, VERSAO, ErroPrumo, configurar_console, formatar_horas, formatar_moeda, info,
     config_freelancer, ler, ler_json, gravar_json, tabela_console, agora_iso,
@@ -392,6 +392,15 @@ def cmd_orcamento(args):
     saida(o, "\n".join(texto))
 
 
+def cmd_resumo(args):
+    p = abrir_projeto(args)
+    r = resumo.resumo_cliente(p)
+    texto = i18n.proteger(r["texto"].rstrip()) + f"\n\nGravado em {r['arquivo']} ({r['caracteres']} caracteres)."
+    if r["faltando"]:
+        texto += "\nAinda falta nos documentos: " + ", ".join(r["faltando"]) + ". Preencha a proposta comercial ou rode prumo gerar."
+    saida(r, texto)
+
+
 def cmd_horas(args):
     p = abrir_projeto(args)
     dias = gestao.horas(p, args.de, args.ate, args.pausa)
@@ -754,6 +763,7 @@ def montar_parser():
     s = novo("orcamento", cmd_orcamento, "soma as estimativas do backlog e gera docs/orcamento.md")
     s.add_argument("--valor-hora", type=float)
     s.add_argument("--contingencia", type=float)
+    novo("resumo", cmd_resumo, "texto curto para o cliente (entregável, prazo e valor) em docs/resumo-cliente.txt")
     s = novo("horas", cmd_horas, "horas trabalhadas a partir do registro dos hooks")
     s.add_argument("--de", help="AAAA-MM-DD")
     s.add_argument("--ate", help="AAAA-MM-DD")

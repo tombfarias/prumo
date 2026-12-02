@@ -44,6 +44,7 @@ prumo status            # documentos, lacunas, IDs
 prumo validar           # erros e avisos
 prumo rastreabilidade   # docs/rastreabilidade.md
 prumo orcamento --valor-hora 120
+prumo resumo            # texto curto para o cliente: entregável, prazo e valor
 ```
 
 As perguntas que dependem do cliente ficam na seção 9 do briefing. Responda com ele e rode a etapa de novo, ou peça ajustes com `Send-Claude`.

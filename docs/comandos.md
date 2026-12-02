@@ -134,6 +134,9 @@ Varredura estática: chaves privadas, tokens conhecidos, segredos literais, SQL 
 ### `prumo orcamento [--valor-hora N] [--contingencia P]`
 Soma as estimativas das histórias (`**Estimativa:** 6h` ou `1,5d`, 1 dia = 8h), agrupa por épico, aplica a contingência e o valor da hora (opção → `projeto.prumo.json` → `config/freelancer.json`) e gera `docs/orcamento.md`.
 
+### `prumo resumo`
+Texto curto para o cliente, sem Markdown, pronto para colar numa proposta (ex.: 99Freelas): solução, o que será entregue, fora do escopo, etapas, prazo, valor e garantia. Sai de `docs/10-proposta-comercial.md` (seções 2 a 8), com o prazo das restrições de `docs/01-visao.md` e o valor de `docs/orcamento.md` quando a proposta ainda não os tem. Trechos ainda em lacuna ficam de fora; o comando avisa se faltar entregável ou prazo. Grava em `docs/resumo-cliente.txt`.
+
 ### `prumo horas [--de AAAA-MM-DD] [--ate AAAA-MM-DD] [--pausa MIN]`
 Horas por dia a partir de `.prumo/atividade.log`, que os hooks gravam a cada pedido e a cada fim de resposta do Claude Code. Um novo pedido depois de mais de `--pausa` minutos (padrão 30) abre outra sessão.
 
