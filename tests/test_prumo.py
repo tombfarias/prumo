@@ -1414,7 +1414,7 @@ Habilidades desejadas: PHP, Laravel
 # Dublê do Claude Code para a importação: devolve o envelope de `--output-format json` com o extrato em ```json.
 FALSO_CLAUDE_IMPORTAR = textwrap.dedent("""
     import json, sys
-    prompt = sys.stdin.read()
+    prompt = sys.stdin.buffer.read().decode("utf-8")  # o Prumo manda UTF-8 (no Windows, stdin.read() usaria cp1252)
     assert "Anúncio:" in prompt and "--disallowedTools" in sys.argv
     extrato = {"campos": {"negocio.problema.problema": "agenda em caderno se perde", "campo.inventado": "x"},
                "listas": {"atores": [{"nome": "Cliente", "tipo": "humano"}, "Recepcionista"],
@@ -1473,7 +1473,7 @@ class TestImportar(unittest.TestCase):
             os.environ["PRUMO_CLAUDE"] = str(falso)
             try:
                 r = importar.importar(p, ANUNCIO_99)
-                self.assertEqual(r["metodo"], "claude")
+                self.assertEqual(r["metodo"], "claude", r["aviso"])
                 dados, _ = formulario.carregar(p)
                 self.assertEqual(dados["negocio"]["problema"]["problema"], "agenda em caderno se perde")
                 self.assertEqual([a["nome"] for a in dados["atores"]], ["Cliente", "Recepcionista"])
