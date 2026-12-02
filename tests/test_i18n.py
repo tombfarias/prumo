@@ -167,6 +167,22 @@ class TestGeracaoEmIngles(unittest.TestCase):
             self.assertIn("Stolen session", seg)  # ameaça do catálogo de logins, em inglês
             self.assertIn("Usability", ler(p.docs / "02-requisitos.md"))
 
+    def test_resumo_para_o_cliente_em_ingles(self):
+        import copy
+        from test_prumo import FORMULARIO
+        from prumo_cli import formulario, geracao, gestao, resumo
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar_en(tmp, "web-fullstack")
+            dados = copy.deepcopy(FORMULARIO)
+            dados["restricoes"] = {"prazo": "by March"}
+            formulario.salvar(p, dados)
+            geracao.gerar(p)
+            gestao.orcamento(p, valor_hora=100)
+            texto = resumo.resumo_cliente(p)["texto"]
+            for rotulo in ("What will be delivered:", "Out of scope:", "Milestones:", "Deadline: by March", "Investment:"):
+                self.assertIn(rotulo, texto)
+            self.assertNotRegex(texto, r"FILL|PREENCHER|\*\*")
+
 
 class TestCliEmIngles(unittest.TestCase):
     def rodar(self, *args, idioma="en"):

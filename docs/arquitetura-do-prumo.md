@@ -18,6 +18,7 @@ flowchart TB
         val["validacao.py"]
         est["estilo.py"]
         ges["gestao.py"]
+        res["resumo.py"]
         seg["seguranca.py"]
         fig["figma.py"]
         cla["claude.py"]
@@ -34,6 +35,7 @@ flowchart TB
     cliPy --> proj
     cliPy --> val
     cliPy --> ges
+    cliPy --> res
     cliPy --> seg
     cliPy --> fig
     cliPy --> cla
@@ -56,6 +58,7 @@ flowchart TB
 | `estilo.py` | Avisos de concisão dos documentos (enchimento, termos vagos, frases e parágrafos longos, repetição); regras em [guia-de-escrita.md](guia-de-escrita.md) |
 | `mapear.py` | Projetos existentes: detecção de stack/comandos/arquivos-chave, `docs/00-mapa-do-codigo.md`, mescla sem sobrescrever (`CLAUDE.md`, `settings.json`); catálogo de ferramentas por linguagem para stacks fora dos perfis |
 | `gestao.py` | Orçamento, horas, exportação para Gemini/Copilot/Cursor |
+| `resumo.py` | Resumo curto para o cliente (`prumo resumo`): entregável, prazo e valor tirados da proposta, da visão e do orçamento |
 | `seguranca.py` | Regras da varredura estática e mascaramento de segredos |
 | `figma.py` | API REST do Figma: telas, IDs estáveis, preservação da coluna de casos de uso, imagens |
 | `claude.py` | Tarefas, prompts, ferramentas por tarefa, execução em `stream-json`, logs, histórico, especificação em etapas |

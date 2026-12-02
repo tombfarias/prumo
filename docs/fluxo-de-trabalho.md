@@ -49,7 +49,7 @@ Quando o cliente traz um sistema pronto (manutenção, evolução, projeto herda
 
 ## 3. Proposta e aceite
 
-`prumo orcamento` soma as estimativas das histórias (`**Estimativa:** 6h`) com a contingência e o valor da hora, gerando `docs/orcamento.md`. A skill `proposta-comercial` monta `docs/10-proposta-comercial.md` em linguagem de cliente, com escopo incluído e excluído, marcos e condições.
+`prumo orcamento` soma as estimativas das histórias (`**Estimativa:** 6h`) com a contingência e o valor da hora, gerando `docs/orcamento.md`. A skill `proposta-comercial` monta `docs/10-proposta-comercial.md` em linguagem de cliente, com escopo incluído e excluído, marcos e condições. `prumo resumo` (ou **Resumo para o cliente** na interface) condensa a proposta num texto curto com entregável, prazo e valor, para colar no site de freelance.
 
 ## 4. Aprovação
 

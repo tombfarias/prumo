@@ -26,7 +26,7 @@ e mantém tudo rastreável por IDs. Repositório: https://github.com/tombfarias/
 5. Cliente aprova → `prumo aprovar docs/01-visao.md ...` (agentes ficam proibidos de editar; mudanças via `prumo mudanca "título"`).
 6. Implementar: `/implementar-historia HU-001` ou `prumo claude implementar HU-001`; depois `/revisar-conformidade`.
 7. Após mudanças significativas, os hooks exigem `atualizar-documentacao` e `revisar-seguranca` (`prumo seguranca`).
-8. Gestão: `prumo horas` (tempo registrado pelos hooks), `prumo orcamento`, `docs/10-proposta-comercial.md`, `docs/11-entrega.md`.
+8. Gestão: `prumo horas` (tempo registrado pelos hooks), `prumo orcamento`, `prumo resumo` (texto curto para o cliente: entregável, prazo e valor), `docs/10-proposta-comercial.md`, `docs/11-entrega.md`.
 
 ## Convenções que você deve respeitar ao escrever documentos
 
