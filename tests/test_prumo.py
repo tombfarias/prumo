@@ -21,7 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 os.environ["PRUMO_IDIOMA"] = "pt-BR"  # mensagens em português, qualquer que seja o idioma do sistema
 sys.path.insert(0, str(RAIZ))
 
-from prumo_cli import claude, entrevista, estilo, figma, formulario, geracao, gestao, mapear, projeto as mp, rastreio, seguranca, validacao  # noqa: E402
+from prumo_cli import claude, entrevista, estilo, importar, figma, formulario, geracao, gestao, mapear, projeto as mp, rastreio, seguranca, validacao  # noqa: E402
 from prumo_cli.cli import main  # noqa: E402
 from prumo_cli.util import ErroPrumo, gravar, ler  # noqa: E402
 
@@ -1393,6 +1393,121 @@ class TestEntrevista(unittest.TestCase):
             with redirect_stdout(io.StringIO()) as out:
                 main(["--json", "--projeto", str(p.raiz), "entrevista", "responder", "regras", '["Sem dois horários iguais"]'])
             self.assertEqual(json.loads(out.getvalue())["ids_criados"], ["RN-001"])
+
+
+ANUNCIO_99 = """Sistema de agendamento para clínica de estética
+Categoria: Web, Mobile & Software
+Publicado: há 3 horas
+Propostas: 12
+Orçamento: R$ 2.000 - R$ 4.000
+Descrição do projeto:
+Tenho uma clínica e hoje marco tudo num caderno. Quero que as clientes marquem horário pelo celular.
+
+- agendar um procedimento
+- cancelar o agendamento
+- pagar o sinal por Pix
+
+Preciso de um painel administrativo e relatórios de faturamento. Prazo de 30 dias.
+Habilidades desejadas: PHP, Laravel
+"""
+
+# Dublê do Claude Code para a importação: devolve o envelope de `--output-format json` com o extrato em ```json.
+FALSO_CLAUDE_IMPORTAR = textwrap.dedent("""
+    import json, sys
+    prompt = sys.stdin.read()
+    assert "Anúncio:" in prompt and "--disallowedTools" in sys.argv
+    extrato = {"campos": {"negocio.problema.problema": "agenda em caderno se perde", "campo.inventado": "x"},
+               "listas": {"atores": [{"nome": "Cliente", "tipo": "humano"}, "Recepcionista"],
+                          "funcionalidades": [{"acao": "agendar um procedimento", "prioridade": "Must", "id": "RF-999"}],
+                          "lista.inventada": ["x"]},
+               "respostas": {"pagamento": "pix", "whatsapp": "talvez", "tipo-login": "social"},
+               "perguntas": [{"pergunta": "Quantos profissionais atendem?", "bloqueia": True, "impacta": "orçamento"},
+                             "Precisa de lembrete por WhatsApp?"]}
+    print(json.dumps({"type": "result", "is_error": False, "result": "```json\\n" + json.dumps(extrato) + "\\n```"}))
+""")
+
+
+class TestImportar(unittest.TestCase):
+    def test_heuristica_preenche_e_lista_perguntas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "web-fullstack")
+            r = importar.importar(p, ANUNCIO_99, usar_claude=False)
+            self.assertEqual(r["metodo"], "heuristica")
+            dados, _ = formulario.carregar(p)
+            self.assertEqual(dados["negocio"]["proposito"], "Sistema de agendamento para clínica de estética")
+            self.assertIn("caderno", dados["negocio"]["contexto"])
+            self.assertNotIn("Propostas", dados["negocio"]["contexto"])  # metadados do site ficam de fora
+            self.assertNotIn("- agendar", dados["negocio"]["contexto"])  # itens viram funcionalidades
+            self.assertEqual(dados["restricoes"]["orcamento_cliente"], "R$ 2.000 - R$ 4.000")
+            self.assertEqual(dados["restricoes"]["prazo"], "30 dias")
+            self.assertEqual(dados["restricoes"]["tecnologia"], "PHP, Laravel")
+            acoes = [f["acao"] for f in dados["funcionalidades"]]
+            self.assertIn("agendar um procedimento", acoes)
+            self.assertIn("pagar por Pix", acoes)  # resposta "pix" passou pelas ações da entrevista
+            self.assertIn("pagamento-pix", dados["tecnico"]["integracoes"])
+            self.assertIn("responsivo", dados["tecnico"]["rnf"])
+            self.assertTrue(all(f.get("id") for f in dados["funcionalidades"]))
+            self.assertEqual(dados["funcionalidades"][0]["origem"], "Anúncio")
+            ids = [q["id"] for q in r["pendentes"]]
+            self.assertIn("problema", ids)
+            self.assertNotIn("pagamento", ids)
+            self.assertNotIn("prazo", ids)
+            texto = importar.texto_perguntas(r)
+            self.assertTrue(texto.startswith("1. "))
+            self.assertNotIn("Um por linha", texto)
+            self.assertNotIn("proposta vale", texto)  # perguntas comerciais ficam para o freelancer
+            self.assertTrue((p.raiz / importar.ANUNCIO).is_file())
+            # segunda importação não troca o que já está preenchido nem duplica itens
+            r2 = importar.importar(p, "Outro título\nOrçamento: R$ 99\n- agendar um procedimento", usar_claude=False)
+            dados, _ = formulario.carregar(p)
+            self.assertEqual(dados["restricoes"]["orcamento_cliente"], "R$ 2.000 - R$ 4.000")
+            self.assertEqual(r2["aplicado"], [])
+            with self.assertRaises(ErroPrumo):
+                importar.importar(p, "  ", usar_claude=False)
+
+    def test_claude_com_duble_e_queda_para_heuristica(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "web-fullstack")
+            falso = Path(tmp) / "claude_duble.py"
+            falso.write_text(FALSO_CLAUDE_IMPORTAR, encoding="utf-8")
+            os.environ["PRUMO_CLAUDE"] = str(falso)
+            try:
+                r = importar.importar(p, ANUNCIO_99)
+                self.assertEqual(r["metodo"], "claude")
+                dados, _ = formulario.carregar(p)
+                self.assertEqual(dados["negocio"]["problema"]["problema"], "agenda em caderno se perde")
+                self.assertEqual([a["nome"] for a in dados["atores"]], ["Cliente", "Recepcionista"])
+                f = dados["funcionalidades"][0]
+                self.assertEqual((f["acao"], f["prioridade"], f["origem"]), ("agendar um procedimento", "Must", "Anúncio"))
+                self.assertNotEqual(f["id"], "RF-999")  # ID vem do Prumo, nunca do extrato
+                self.assertIn("pagamento-pix", dados["tecnico"]["integracoes"])
+                self.assertEqual(dados["tecnico"]["login"], "")  # tipo-login só cabe depois de tem-login=sim
+                pend = [q["id"] for q in r["pendentes"]]
+                self.assertIn("whatsapp", pend)  # resposta fora das opções: fica pendente
+                self.assertEqual([q["pergunta"] for q in r["perguntas_cliente"]],
+                                 ["Quantos profissionais atendem?", "Precisa de lembrete por WhatsApp?"])
+                self.assertTrue(r["perguntas_cliente"][0]["bloqueia"])
+                self.assertEqual([m for g, m in formulario.validar(dados) if g == "erro"], [])
+                # Claude falhando: cai na heurística com aviso; com usar_claude=True, o erro sobe
+                falso.write_text("import sys; sys.stdin.read(); print('boom'); sys.exit(1)", encoding="utf-8")
+                r = importar.importar(p, ANUNCIO_99)
+                self.assertEqual(r["metodo"], "heuristica")
+                self.assertIn("leitura local", r["aviso"])
+                with self.assertRaises(ErroPrumo):
+                    importar.importar(p, ANUNCIO_99, usar_claude=True)
+            finally:
+                del os.environ["PRUMO_CLAUDE"]
+
+    def test_linha_de_comando(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "web-fullstack")
+            arq = Path(tmp) / "anuncio.txt"
+            arq.write_text(ANUNCIO_99, encoding="utf-8")
+            with redirect_stdout(io.StringIO()) as out:
+                main(["--json", "--projeto", str(p.raiz), "importar", "--sem-claude", "--arquivo", str(arq)])
+            r = json.loads(out.getvalue())
+            self.assertEqual(r["metodo"], "heuristica")
+            self.assertTrue(r["ids_criados"])
 
 
 class TestCliEServidor(unittest.TestCase):

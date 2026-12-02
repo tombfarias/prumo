@@ -25,7 +25,7 @@ from .util import CONGELADO, RAIZ_KIT, VERSAO, config_freelancer, executavel_con
 PAGINA = Path(__file__).resolve().parent / "gui" / "index.html"
 PERMITIDOS = {"perfis", "projetos", "novo", "mapear", "ferramentas", "status", "validar", "rastreabilidade", "contexto", "aprovar",
               "desaprovar", "adr", "mudanca", "doc", "agentes", "orcamento", "horas", "seguranca", "diagramas",
-              "figma", "versao", "config", "formulario", "gerar", "entrevista"}
+              "figma", "versao", "config", "formulario", "gerar", "entrevista", "importar"}
 LIMITE_CORPO = 2_000_000  # bytes aceitos no corpo de um POST
 DESCARTE_MAXIMO = 16_000_000  # acima disso a conexão fecha sem ler o resto
 EXT_LEITURA = {".md", ".json", ".txt", ".mmd", ".log", ".py"}
@@ -211,6 +211,8 @@ def criar_handler(estado):
                     return self._responder(200, ler_arquivo(corpo))
                 if rota == "/api/salvar":
                     return self._responder(200, salvar_arquivo(corpo))
+                if rota == "/api/importar":
+                    return self._responder(200, importar_anuncio(corpo))
                 if rota == "/api/formulario":
                     return self._responder(200, salvar_formulario(corpo))
                 if rota == "/api/abrir":
@@ -234,7 +236,7 @@ def executar(corpo):
     if not args or args[0] not in PERMITIDOS:
         return {"codigo": 2, "dados": {"erro": "comando não permitido pela interface"}}
     base = ["--json"] + (["--projeto", corpo["projeto"]] if corpo.get("projeto") else [])
-    r = subprocess.run(comando_base() + base + args, capture_output=True, env=_env(), timeout=900,
+    r = subprocess.run(comando_base() + base + args, capture_output=True, stdin=subprocess.DEVNULL, env=_env(), timeout=900,
                        cwd=corpo.get("projeto") or None, **_flags_sem_janela())
     texto = r.stdout.decode("utf-8", "replace")
     try:
@@ -299,6 +301,22 @@ def salvar_formulario(corpo):
     temp.parent.mkdir(parents=True, exist_ok=True)
     temp.write_text(json.dumps(corpo["formulario"], ensure_ascii=False), encoding="utf-8")
     args = ["formulario", "salvar", str(temp)] + (["--gerar"] if corpo.get("gerar") else [])
+    return executar({"args": args, "projeto": str(raiz)})
+
+
+def importar_anuncio(corpo):
+    """Importa o anúncio colado na interface: o texto vai para .prumo/anuncio-recebido.txt (o CLI roda com a entrada
+    padrão fechada) e `prumo importar` preenche o formulário e lista as perguntas que faltam."""
+    raiz = Path(corpo["projeto"]).resolve()
+    if not (raiz / "projeto.prumo.json").is_file():
+        return {"codigo": 2, "dados": {"erro": "pasta sem projeto do Prumo"}}
+    texto = corpo.get("texto")
+    if not isinstance(texto, str) or not texto.strip():
+        return {"codigo": 2, "dados": {"erro": "cole o texto do anúncio"}}
+    temp = raiz / ".prumo" / "anuncio-recebido.txt"
+    temp.parent.mkdir(parents=True, exist_ok=True)
+    temp.write_text(texto, encoding="utf-8")
+    args = ["importar", "--arquivo", str(temp)] + ([] if corpo.get("claude", True) else ["--sem-claude"])
     return executar({"args": args, "projeto": str(raiz)})
 
 
