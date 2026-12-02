@@ -1040,7 +1040,7 @@ async function painelForm() {
   $("#painel").innerHTML = `<div class="painel"><div class="carregando">Lendo o formulário…</div></div>`;
   let r; try { r = await prumo(["formulario"], E.projeto); } catch (e) { return falhou(e); }
   E.form = r.formulario; E.formOpc = r.opcoes; E.formCat = r.catalogos; E.formProb = {erros: r.erros, avisos: r.avisos};
-  E.formTelas = (r.passos || []).some(p => p.id === "telas"); E.entrev = null;
+  E.formTelas = (r.passos || []).some(p => p.id === "telas"); E.entrev = null; E.importado = null;
   if (!passosForm().some(p => p.id === E.formPasso)) E.formPasso = "negocio";
   desenharForm();
 }
@@ -1051,9 +1051,9 @@ function desenharForm() {
     <div class="cartao"><div class="linha-acao"><div style="flex:1;min-width:220px"><b>Formulário de especificação</b>
       <div class="legenda">Grava sozinho em especificacao.prumo.json. "Gerar documentos" mostra o que muda e preenche os documentos sem apagar o que você ou o Claude escreveram.</div></div>
       <span class="legenda" id="f-est">${E.formPend ? "Alterações não gravadas" : "Gravado"}</span>
-      <button class="btn" id="f-ent">Entrevista guiada</button><button class="btn pri" id="f-ger">${ic("salvar")}Gerar documentos</button><button class="btn" id="f-cla">${ic("claude")}Especificar com o Claude</button></div>
+      <button class="btn" id="f-imp">Importar anúncio</button><button class="btn" id="f-ent">Entrevista guiada</button><button class="btn pri" id="f-ger">${ic("salvar")}Gerar documentos</button><button class="btn" id="f-cla">${ic("claude")}Especificar com o Claude</button></div>
       <div id="f-res"></div></div>
-    ${E.entrev ? cartaoEntrevista() : ""}
+    ${E.importado ? cartaoImportacao() : ""}${E.entrev ? cartaoEntrevista() : ""}
     <div class="form-esp"><nav class="cartao lateral-docs linhas" aria-label="Passos">${PASSOS.map((x, i) => { const [c, t] = preenchidos(x);
       return `<button class="linha clic ${x.id === p.id ? "sel" : ""}" data-p="${x.id}" style="border:0;background:none;text-align:left;font:inherit;color:inherit">
         <span class="ponto ${c === t ? "ok" : c ? "and" : ""}"></span><span class="nome">${i + 1}. ${esc(x.t)}</span><span class="legenda" data-cont="${x.id}">${c}/${t}</span></button>`; }).join("")}</nav>
@@ -1067,6 +1067,8 @@ function desenharForm() {
   const sug = $("#f-sug"); if (sug) sug.onclick = sugerirCasos;
   $("#f-ger").onclick = previaGeracao;
   $("#f-ent").onclick = () => entrevistar(["entrevista", "proxima"]);
+  $("#f-imp").onclick = importarAnuncio;
+  if (E.importado) ligarImportacao();
   if (E.entrev) ligarEntrevista();
   $("#f-cla").onclick = async () => { await gravarForm(false); irPara("claude", {tarefa: "especificar"}); };
   ligarForm($("#painel"));
@@ -1227,6 +1229,53 @@ async function mostrarGeracao(g) {
   ligarVer(el);
   toast(g.alterados.length ? "Documentos atualizados." : "Nada mudou nos documentos.");
   await atualizarStatus();
+}
+
+/* importação do anúncio (99Freelas...): preenche o formulário e lista as perguntas que faltam (prumo importar) */
+async function importarAnuncio() {
+  await gravarForm(false);
+  if (E.formPend) return;
+  const pedido = await dialogo({titulo: "Importar anúncio", peq: false, desc: "Cole o texto do anúncio (99Freelas, Workana ou a mensagem do cliente). O Prumo preenche só os campos vazios do formulário e lista as perguntas que faltam.",
+    corpo: `<div class="campo larga"><label for="dlg-anuncio">Texto do anúncio</label><textarea id="dlg-anuncio" style="min-height:240px"></textarea></div>
+      <label class="troca" style="margin-top:8px"><input type="checkbox" id="dlg-claude" checked><i></i>Usar o Claude Code, se instalado (sem ele, leitura local do texto)</label>`,
+    botoes: [["Cancelar", null], ["Importar", f => ({texto: $("#dlg-anuncio", f).value, claude: $("#dlg-claude", f).checked}), "pri"]]});
+  if (!pedido || !pedido.texto.trim()) return;
+  const projeto = E.projeto, el = $("#f-res");
+  if (el) el.innerHTML = `<div class="carregando" style="margin-top:12px">${pedido.claude ? "Lendo o anúncio com o Claude… (pode levar um minuto)" : "Lendo o anúncio…"}</div>`;
+  try {
+    const r = await api("/api/importar", {projeto, ...pedido});
+    if (r.dados && r.dados.erro) throw new Error(r.dados.erro);
+    if (!r.dados) throw new Error((r.stderr || r.saida || "falha ao importar").trim().split("\n").pop());
+    if (E.projeto !== projeto) return;
+    const f = await prumo(["formulario"], projeto);
+    E.form = f.formulario; E.formProb = {erros: f.erros, avisos: f.avisos}; E.importado = r.dados; E.entrev = null;
+    desenharForm();
+    toast(`${r.dados.aplicado.length} item(ns) preenchido(s) pelo anúncio.`);
+  } catch (e) { if (el) el.innerHTML = ""; falhou(e); }
+}
+function textoPerguntas(r) {  // mesmo critério de importar.texto_perguntas no CLI
+  const curta = t => t.includes("?") ? t.slice(0, t.indexOf("?") + 1) : t;
+  const linhas = r.perguntas_cliente.map(p => p.pergunta), vistas = new Set(linhas.map(l => l.trim().toLowerCase()));
+  r.pendentes.filter(q => q.passo !== "comercial" && !vistas.has(q.pergunta.trim().toLowerCase())).forEach(q => linhas.push(curta(q.pergunta)));
+  return linhas.map((l, i) => `${i + 1}. ${l}`).join("\n");
+}
+function cartaoImportacao() {
+  const r = E.importado, perg = textoPerguntas(r);
+  return `<div class="cartao"><div class="linha-acao"><div style="flex:1;min-width:220px"><b>Anúncio importado</b>
+      <div class="legenda">${r.metodo === "claude" ? "Lido pelo Claude Code." : "Leitura local do texto (sem IA)."} ${r.aplicado.length} item(ns) preenchido(s).</div><div class="legenda">Só campos vazios foram preenchidos. Revise os passos antes de gerar os documentos.</div>
+      ${r.aviso ? `<div class="legenda">${esc(r.aviso)}</div>` : ""}</div>
+      <button class="btn fan peq" id="i-fim" aria-label="Fechar o resumo da importação">${ic("x")}</button></div>
+    ${perg ? `<div class="campo larga" style="margin-top:10px"><label for="i-perg">Perguntas para completar o projeto</label>
+      <textarea id="i-perg" readonly style="min-height:140px">${esc(perg)}</textarea>
+      <span class="ajuda">As perguntas ao cliente também ficam no passo Perguntas e entram no briefing.</span></div>
+    <div class="linha-acao" style="margin-top:8px"><button class="btn" id="i-cop">Copiar perguntas</button>${r.pendentes.length ? `<button class="btn pri" id="i-ent">Responder na entrevista guiada</button>` : ""}</div>` : ""}</div>`;
+}
+function ligarImportacao() {
+  $("#i-fim").onclick = () => { E.importado = null; desenharForm(); };
+  const cop = $("#i-cop"); if (cop) cop.onclick = async () => {
+    try { await navigator.clipboard.writeText($("#i-perg").value); toast("Perguntas copiadas."); }
+    catch (e) { $("#i-perg").select(); toast("Selecionei o texto: copie com Ctrl+C."); } };
+  const ent = $("#i-ent"); if (ent) ent.onclick = () => { E.importado = null; entrevistar(["entrevista", "proxima"]); };
 }
 
 /* entrevista guiada: perguntas padronizadas (templates/catalogos/entrevista.json), uma por vez */

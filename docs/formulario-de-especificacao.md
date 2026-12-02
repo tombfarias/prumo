@@ -160,6 +160,30 @@ Formulário faz perguntas padronizadas, uma por vez, e grava cada resposta no fo
 - **Requisitos padrão:** sim/não e escolhas acrescentam funcionalidades com prioridade e tamanho (ex.: cadastro
   fechado → "convidar usuários por e-mail", ator Administrador), integrações e RNFs do catálogo; os IDs saem ao gravar.
 
+### 3.2 Importar o anúncio do cliente
+
+`prumo importar` (terminal) ou o botão **Importar anúncio** da aba Formulário: cole o texto do anúncio (99Freelas,
+Workana ou a mensagem do cliente) e o Prumo preenche o formulário e lista as perguntas que faltam. Código em
+`prumo_cli/importar.py`.
+
+- **Quem lê o texto:** o Claude Code instalado na máquina (`claude -p --output-format json`, uma resposta, sem
+  ferramentas que mexem em arquivos), quando existe. Sem o CLI, ou se ele falhar, a **leitura local** (sem IA, sem
+  rede): rótulos do anúncio (Orçamento, Prazo, Habilidades, Descrição), valores em R$, prazos ("em 30 dias"), itens
+  de lista (viram funcionalidades) e palavras-chave (Pix, painel administrativo, relatórios, celular, upload...). As
+  linhas de metadados do site (Categoria, Propostas, Publicado...) ficam de fora.
+- **Extrato:** os dois caminhos produzem o mesmo JSON: `campos` (textos de Negócio, Restrições e o nome do contato),
+  `listas` (objetivos, atores, funcionalidades, regras, fora do escopo, referências, glossário, entidades), `respostas`
+  (ids da entrevista do tipo sim/não, escolha, múltipla ou número) e `perguntas` (ao cliente).
+- **Só completa:** campo já preenchido não é trocado, item repetido não entra, ID nunca vem do extrato. As respostas
+  passam pelas mesmas ações e condições da entrevista (3.1): "pagamento: pix" acrescenta a integração e a
+  funcionalidade; `tipo-login` sem `tem-login=sim` é ignorado; valor fora das opções deixa a pergunta pendente.
+  Funcionalidades importadas ficam com Origem "Anúncio".
+- **Perguntas que faltam:** as perguntas ao cliente sugeridas pelo Claude entram no passo Perguntas (e na seção 9 do
+  briefing); as perguntas da entrevista ainda pendentes completam a lista. A interface mostra tudo numerado, com
+  **Copiar perguntas** (para mandar ao cliente) e **Responder na entrevista guiada**. As comerciais (marcos,
+  validade, garantia) ficam fora do texto para o cliente.
+- **Cópia do texto:** `.prumo/anuncio.txt`.
+
 ## 4. Catálogos
 
 `templates/catalogos/*.json` guarda as opções das listas e caixas e **tudo o que cada opção implica**. Acrescentar
