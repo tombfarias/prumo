@@ -1,65 +1,97 @@
-# Rastreabilidade
+# Matriz de Rastreabilidade — Prumo
 
-O Prumo liga cada requisito ao caso de uso que o atende, à história que o implementa, ao teste que o verifica e ao código que o contém. Tudo por IDs escritos nos próprios documentos.
+> Gerado por `prumo rastreabilidade` em 01/12/2026. Não edite à mão: rode o comando de novo.
 
-## Prefixos
+## Resumo
 
-| Prefixo | Item | Onde é definido |
-|---|---|---|
-| `RF-001` | Requisito funcional | 02-requisitos.md |
-| `RNF-001` | Requisito não funcional | 02-requisitos.md |
-| `RN-001` | Regra de negócio | 02-requisitos.md |
-| `UC-001` | Caso de uso | 03-casos-de-uso.md |
-| `TL-001` | Tela | 05-interface.md |
-| `EP-01` | Épico | 08-backlog.md |
-| `HU-001` | História de usuário | 08-backlog.md |
-| `CT-001` | Caso de teste | 09-plano-de-testes.md |
-| `SEG-001` | Achado de segurança | 12-seguranca.md |
-| `ADR-001` | Decisão arquitetural | docs/adr/ |
-| `CM-001` | Mudança de escopo | docs/mudancas/ |
-
-## Definição e referência
-
-Um ID é **definido** em um de dois lugares:
-
-1. no início de um título: `### UC-003 — Emitir nota fiscal`. O bloco vai até o próximo título de nível igual ou maior;
-2. na primeira coluna de uma linha de tabela: `| RF-007 | O sistema deve... |`. O bloco é a própria linha.
-
-Qualquer outro ID escrito **dentro** de um bloco é uma referência daquele item:
-
-```markdown
-### HU-004 — Emitir nota
-
-**Épico:** EP-02 · **Casos de uso:** UC-003 · **Requisitos:** RF-007
-```
-
-Aqui HU-004 referencia EP-02, UC-003 e RF-007. Comentários HTML (`<!-- -->`) são ignorados; blocos de código contam como referência, mas nunca como definição.
-
-No código, basta citar o ID num comentário: `// RN-002`, `# CT-005`. O Prumo varre as pastas de `pastas_codigo` (ignorando `node_modules`, `dist`, `.venv` etc.).
-
-## A matriz
-
-`prumo rastreabilidade` gera `docs/rastreabilidade.md` com:
-
-- **Requisitos → casos de uso → histórias → testes → código.** Uma história conta para o requisito se citar o requisito ou um caso de uso que o atende; um teste conta se citar qualquer um deles.
-- **Regras de negócio**: onde são aplicadas, testes e código.
-- **Casos de uso**: telas e histórias.
-- **Histórias**: status, estimativa, testes e código.
-- **Problemas encontrados.**
-
-| Problema | Gravidade |
+| Tipo | Quantidade |
 |---|---|
-| ID citado mas não definido | erro |
-| ID definido duas vezes | erro |
-| Requisito (exceto Won't) sem caso de uso nem história | aviso |
-| Caso de uso sem história | aviso |
-| História sem caso de teste | aviso |
-| Tela sem caso de uso | aviso |
+| Requisito não funcional | 9 |
+| Regra de negócio | 7 |
+| Requisito funcional | 31 |
+| Caso de uso | 6 |
+| História | 4 |
+| Caso de teste | 20 |
+| Épico | 1 |
+| Decisão arquitetural | 7 |
 
-As verificações de cobertura só rodam quando o documento de destino existe no projeto: um projeto sem plano de testes não recebe "história sem teste".
+## Requisitos → casos de uso → telas → histórias → testes → código
 
-## Contexto compacto
+| Requisito | Descrição | Casos de uso | Telas | Histórias | Testes | Código |
+|---|---|---|---|---|---|---|
+| RNF-001 | Portabilidade | — | — | — | — | — |
+| RNF-002 | Privacidade | — | — | — | CT-019 | — |
+| RNF-003 | Disponibilidade | — | — | — | — | — |
+| RNF-004 | Segurança | — | — | — | CT-017 | — |
+| RNF-005 | Desempenho | — | — | — | — | — |
+| RNF-006 | Acessibilidade | — | — | — | CT-020 | — |
+| RNF-007 | Internacionalização | — | — | — | CT-018 | — |
+| RNF-008 | Compatibilidade | — | — | — | — | — |
+| RNF-009 | Manutenibilidade | — | — | — | CT-001 | — |
+| RF-001 | O sistema deve permitir criar um projeto a partir de um perfil, com documentos,  | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | CT-001 | — |
+| RF-002 | O sistema deve permitir instalar o Prumo num projeto que já tem código sem sobre | UC-002 | — | — | CT-002 | — |
+| RF-003 | O sistema deve permitir detectar linguagens, stack, comandos e arquivos-chave de | UC-002 | — | — | CT-002 | — |
+| RF-004 | O sistema deve permitir listar perfis, ferramentas por linguagem e projetos rece | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | — | — |
+| RF-005 | O sistema deve permitir acrescentar ao projeto um documento do catálogo (Freelan | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | — | — |
+| RF-006 | O sistema deve permitir preencher o formulário de especificação, com IDs atribuí | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | CT-003 | — |
+| RF-007 | O sistema deve permitir responder uma entrevista guiada que completa o formulári | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | CT-004 | — |
+| RF-008 | O sistema deve permitir gerar os documentos a partir do formulário sem apagar o  | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | CT-005 | — |
+| RF-009 | O sistema deve permitir validar lacunas, diagramas Mermaid, IDs e estilo dos doc | UC-001, UC-002 | — | HU-028, HU-029, HU-030, HU-031 | CT-001, CT-006 | — |
+| RF-010 | O sistema deve permitir aprovar e liberar documentos (Freelancer). Regras: RN-00 | UC-003 | — | — | CT-007 | — |
+| RF-011 | O sistema deve permitir registrar decisões arquiteturais (ADR) e pedidos de muda | UC-003 | — | — | — | — |
+| RF-012 | O sistema deve permitir gerar a matriz de rastreabilidade com os problemas de co | UC-003 | — | — | CT-008 | — |
+| RF-013 | O sistema deve permitir imprimir só a trilha de documentos ligada a um ou mais I | UC-004 | — | — | CT-008 | — |
+| RF-014 | O sistema deve permitir extrair os diagramas Mermaid para arquivos .mmd (Freelan | UC-001 | — | HU-028, HU-029, HU-030, HU-031 | — | — |
+| RF-015 | O sistema deve permitir instalar, comparar e regenerar o kit de skills, subagent | UC-004 | — | — | CT-009 | — |
+| RF-016 | O sistema deve permitir exportar as instruções do projeto para Codex, Gemini, Co | UC-004 | — | — | CT-010 | — |
+| RF-017 | O sistema deve permitir enviar uma tarefa ao Claude Code em modo não interativo, | UC-004 | — | — | CT-011 | — |
+| RF-018 | O sistema deve permitir bloquear comandos destrutivos, leitura de segredos e edi | UC-004 | — | — | CT-012 | — |
+| RF-019 | O sistema deve permitir exigir revisão da documentação e de segurança depois de  | UC-004 | — | — | CT-013 | — |
+| RF-020 | O sistema deve permitir somar as estimativas do backlog num orçamento (Freelance | UC-005 | — | — | CT-014 | — |
+| RF-021 | O sistema deve permitir somar as horas trabalhadas registradas pelos hooks (Free | UC-005 | — | — | CT-014 | — |
+| RF-022 | O sistema deve permitir fazer uma varredura estática de falhas comuns de seguran | UC-004 | — | — | CT-015 | — |
+| RF-023 | O sistema deve permitir sincronizar o inventário de telas com um arquivo do Figm | UC-004 | — | — | CT-016 | — |
+| RF-024 | O sistema deve permitir operar o Prumo por uma interface gráfica local (Freelanc | UC-006 | — | — | CT-017 | — |
+| RF-025 | O sistema deve permitir usar a CLI e a interface em português ou inglês e criar  | UC-006 | — | — | CT-018 | — |
+| RF-026 | O sistema deve permitir usar o Prumo pelo PowerShell (Freelancer). | UC-006 | — | — | — | — |
+| RF-027 | O sistema deve permitir instalar o Prumo no Windows por executável, sem Python ( | UC-006 | — | — | — | — |
+| RF-028 | O sistema deve permitir escolher no formulário quais skills e hooks entram no ki | UC-001 | — | HU-028 | — | — |
+| RF-029 | O sistema deve permitir derivar o kit das respostas do formulário (integrações,  | UC-001 | — | HU-029 | — | — |
+| RF-030 | O sistema deve permitir ver na aba Documentos se cada bloco veio do formulário o | UC-001 | — | HU-030 | — | — |
+| RF-031 | O sistema deve permitir preencher o formulário com o Claude a partir das anotaçõ | UC-001 | — | HU-031 | — | — |
 
-`prumo contexto HU-004` imprime somente os blocos ligados à história: ela mesma, os casos de uso, requisitos e regras desses casos de uso, telas, testes e épico, mais a lista de arquivos de código que citam esses IDs. É assim que as skills e o `prumo claude implementar` carregam a especificação sem ler documentos inteiros.
+## Regras de negócio
 
-`--profundidade 2` segue as ligações um nível a mais.
+| Regra | Descrição | Aplicada em | Testes | Código |
+|---|---|---|---|---|
+| RN-001 | Documento aprovado não muda; alteração só por pedido de mudança (CM) | UC-003, UC-004 | CT-007 | — |
+| RN-002 | Cada ID é definido uma única vez: primeira coluna de tabela ou título ### ID | UC-001, UC-002 | CT-006 | — |
+| RN-003 | ID atribuído ao gravar o formulário nunca é renumerado | UC-001 | CT-003 | — |
+| RN-004 | Bloco prumo:gerado editado não é reescrito; só recebe itens novos | UC-001 | CT-005 | — |
+| RN-005 | Num projeto existente nada do cliente é sobrescrito | UC-002 | CT-002 | — |
+| RN-006 | Mudança significativa obriga revisão de documentação e segurança antes de encerr | UC-004 | CT-013 | — |
+| RN-007 | A interface só executa comandos da lista PERMITIDOS, com o token da sessão | UC-006 | CT-017 | — |
+
+## Casos de uso
+
+| Caso de uso | Nome | Telas | Histórias | Código |
+|---|---|---|---|---|
+| UC-001 | Criar e especificar um projeto novo | — | HU-028, HU-029, HU-030, HU-031 | — |
+| UC-002 | Mapear um projeto existente | — | — | — |
+| UC-003 | Aprovar a especificação e controlar mudanças | — | — | — |
+| UC-004 | Implementar uma história com o Claude | — | — | — |
+| UC-005 | Orçar e acompanhar horas | — | — | — |
+| UC-006 | Instalar e abrir o Prumo | — | — | — |
+
+## Histórias
+
+| História | Título | Status | Estimativa | Testes | Código |
+|---|---|---|---|---|---|
+| HU-028 | Escolher no formulário quais skills e hooks entram no kit | a fazer | 12h | — | — |
+| HU-029 | Derivar o kit das respostas do formulário (integrações, logi | a fazer | 32h | — | — |
+| HU-030 | Ver na aba Documentos se cada bloco veio do formulário ou fo | a fazer | 4h | — | — |
+| HU-031 | Preencher o formulário com o Claude a partir das anotações d | a fazer | 32h | — | — |
+
+## Problemas encontrados
+
+Nenhum problema de rastreabilidade.

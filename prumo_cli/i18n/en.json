@@ -1344,6 +1344,9 @@
     "vitest run",
     "| Arquivo do Figma |",
     "| Arquivo do Figma | [",
-    "| Arquivo do Figma | [PREENCHER: URL] |"
+    "| Arquivo do Figma | [PREENCHER: URL] |",
+    "python -m unittest discover -s tests",
+    "&lt;!-- prumo:",
+    "código:"
   ]
 }

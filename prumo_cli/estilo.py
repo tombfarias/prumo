@@ -8,7 +8,7 @@ import re
 MAX_PALAVRAS_FRASE = 40
 MAX_PALAVRAS_PARAGRAFO = 70
 MIN_CARACTERES_REPETIDA = 40
-MIN_PALAVRAS_REPETIDA = 8  # linhas de metadados curtas ("**Épico:** EP-01 · ...") se repetem por natureza
+MIN_PALAVRAS_REPETIDA = 8  # linhas de metadados curtas ("**Épico:** EP-NN · ...") se repetem por natureza
 
 # expressão -> sugestão
 ENCHIMENTO = [

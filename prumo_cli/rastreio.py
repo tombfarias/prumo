@@ -13,7 +13,7 @@ TITULO = re.compile(r"^(#{1,6})\s+(.*)$")
 CERCA = re.compile(r"^\s*(```|~~~)")
 ID_SOZINHO = re.compile(r"^[*_`\s]*((?:" + "|".join(PREFIXOS) + r")-\d{2,4})[*_`\s]*(.*)$")
 # Título que detalha um item já definido em outro lugar: uma palavra e o ID ("### Tela TL-001 — Home",
-# "## Épico EP-01 — Cadastro"). O bloco soma texto e referências ao item, sem redefini-lo.
+# "## Épico EP-NN — Cadastro"). O bloco soma texto e referências ao item, sem redefini-lo.
 ID_DETALHADO = re.compile(r"^[*_`\s]*[^\W\d_]+\s+((?:" + "|".join(PREFIXOS) + r")-\d{2,4})\b")
 NOMES = {
     "RF": "Requisito funcional", "RNF": "Requisito não funcional", "RN": "Regra de negócio",
@@ -199,7 +199,8 @@ def problemas(analise, projeto):
                 continue
             if not analise.citam([rf.id], "UC", "HU"):
                 saida.append(("aviso", f"{rf.id} não é atendido por nenhum caso de uso ou história"))
-    if tem_uc and tem_hu:
+    # Projeto mapeado: os casos de uso descrevem o que já existe; só o trabalho novo vira história.
+    if tem_uc and tem_hu and not projeto.config.get("existente"):
         for uc in analise.do_tipo("UC"):
             if not analise.citam([uc.id], "HU"):
                 saida.append(("aviso", f"{uc.id} não tem história no backlog"))
