@@ -28,7 +28,7 @@ de cada projeto mostra a prontidão e o próximo passo, e o kit do Claude tem um
 | **Kit do Claude** | Skills, subagentes, hooks (com os eventos em que rodam), `CLAUDE.md`, `AGENTS.md` e `settings.json`, cada um marcado como ok, personalizado, do projeto ou ausente; ver e editar skills e subagentes; regenerar o kit; exportar para Gemini, Copilot e Cursor |
 | **Executar com o Claude** | Tarefas agrupadas (Especificar, Executar, Figma, Outro; em projeto mapeado, também **Mapear código existente**), alvo, instruções, continuar sessão, saída ao vivo, parar e histórico com duração e custo |
 | **Qualidade** | Validação (roda ao abrir), varredura de segurança e matriz de rastreabilidade |
-| **Gestão** | Orçamento, horas trabalhadas e Figma |
+| **Gestão** | Orçamento, horas trabalhadas, **Resumo para o cliente** (texto curto com entregável, prazo e valor, com botão de copiar; o mesmo botão aparece depois de **Gerar documentos**) e Figma |
 | **Meus dados** | Seus dados de autor e orçamento, **Idioma da interface** (Automático segue o sistema; a página recarrega ao trocar) e **Idioma dos novos projetos** |
 | **Configurações** | Nome, cliente, stack, idioma do projeto, comandos usados pelos hooks (com os sugeridos pelo perfil), opções dos hooks, modelo do Claude, orçamento do projeto e pastas de código |
 

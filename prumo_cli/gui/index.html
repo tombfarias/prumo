@@ -950,12 +950,14 @@ function painelGestao() {
       <button class="btn pri" id="ge-orc">Calcular a partir do backlog</button><div id="orc" style="margin-top:14px"></div></div>
     <div class="cartao"><h3>Horas trabalhadas<button class="btn peq dir" id="ge-hrs">Atualizar</button></h3><p class="legenda" style="margin-top:0">Estimadas pela atividade registrada nos hooks do Claude Code.</p>
       <div id="hrs"></div></div>
+    <div class="cartao" style="grid-column:1/-1"><h3>Resumo para o cliente<button class="btn peq dir" id="ge-res">Gerar resumo</button></h3>
+      <p class="legenda" style="margin-top:0">Texto curto com o que será entregue, o prazo e o valor, tirado da proposta comercial. Pronto para colar numa proposta do 99Freelas.</p></div>
     <div class="cartao" style="grid-column:1/-1"><h3>Figma</h3>
       ${E.status.figma ? `<div class="grade g2" style="gap:10px"><div class="campo"><label for="furl">URL do arquivo</label><input type="text" id="furl" placeholder="https://www.figma.com/design/..."></div>
       <div class="campo"><label for="ftok">Token pessoal (ou variável FIGMA_TOKEN)</label><input type="text" id="ftok" placeholder="figd_…" autocomplete="off"></div></div>
       <div class="linha-acao"><button class="btn pri" id="ge-fig">Sincronizar telas</button><label class="troca"><input type="checkbox" id="fimg"><i></i>Baixar imagens</label></div><div id="fig" class="legenda" style="margin-top:12px"></div>`
       : `<p class="legenda" style="margin-top:0">A integração com o Figma não está ativa neste projeto.</p><button class="btn" id="ge-atf">Ativar Figma</button>`}</div></div>`;
-  $("#ge-orc").onclick = rodarOrcamento; $("#ge-hrs").onclick = rodarHoras;
+  $("#ge-orc").onclick = rodarOrcamento; $("#ge-hrs").onclick = rodarHoras; $("#ge-res").onclick = abrirResumo;
   const bf = $("#ge-fig"); if (bf) bf.onclick = rodarFigma; const ba = $("#ge-atf"); if (ba) ba.onclick = ativarFigma;
   rodarHoras();
 }
@@ -969,6 +971,21 @@ async function rodarOrcamento() {
       <div><div class="legenda">Valor</div><div class="num" style="font-size:24px">${brl(o.valor_total, o.moeda || "BRL")}</div></div></div>
       <p class="legenda">${o.historias} histórias · base ${horasBr(o.horas_base)}h + ${o.contingencia}%${(o.opcionais || []).length ? ` · opcionais (Could, fora do total): ${o.opcionais.length}, ${horasBr(o.horas_opcionais)}h` : ""}${(o.fora || []).length ? ` · fora desta entrega (Won't): ${o.fora.length}` : ""}${o.sem_estimativa.length ? ` · sem estimativa: ${esc(o.sem_estimativa.join(", "))}` : ""}</p>`;
   } catch (e) { falhou(e); }
+}
+// Resumo para o cliente (prumo resumo): mostra o texto num diálogo e copia para a área de transferência.
+async function abrirResumo() {
+  let r; try { r = await prumo(["resumo"], E.projeto); } catch (e) { return falhou(e); }
+  const falta = r.faltando.length ? ` Ainda falta nos documentos: ${esc(r.faltando.join(", "))}.` : "";
+  const copiar = await dialogo({titulo: "Resumo para o cliente", peq: false,
+    desc: `Gravado em ${esc(r.arquivo)} (${r.caracteres} caracteres).${falta}`,
+    corpo: `<textarea id="res-txt" rows="16" readonly aria-label="Resumo para o cliente">${esc(r.texto)}</textarea>`,
+    botoes: [["Fechar", null], ["Copiar texto", true, "pri"]]});
+  if (copiar) await copiarTexto(r.texto);
+}
+async function copiarTexto(texto) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch { const a = document.createElement("textarea"); a.value = texto; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast("Texto copiado.");
 }
 async function rodarHoras() {
   try { const h = await prumo(["horas"], E.projeto), dias = Object.entries(h.dias);
@@ -1225,8 +1242,9 @@ async function previaGeracao() {
 }
 async function mostrarGeracao(g) {
   const el = $("#f-res"); if (!el || !g) return;
-  el.innerHTML = `<div style="margin-top:12px"><div class="legenda">${g.alterados.length ? `Gravado em ${g.alterados.length} documento(s).` : "Nada mudou."}</div>${chipsGeracao(g)}</div>`;
-  ligarVer(el);
+  el.innerHTML = `<div style="margin-top:12px"><div class="legenda">${g.alterados.length ? `Gravado em ${g.alterados.length} documento(s).` : "Nada mudou."}</div>${chipsGeracao(g)}
+    <button class="btn peq" id="f-resumo" style="margin-top:10px">Resumo para o cliente</button></div>`;
+  ligarVer(el); $("#f-resumo", el).onclick = abrirResumo;
   toast(g.alterados.length ? "Documentos atualizados." : "Nada mudou nos documentos.");
   await atualizarStatus();
 }

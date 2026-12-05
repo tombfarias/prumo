@@ -21,7 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 os.environ["PRUMO_IDIOMA"] = "pt-BR"  # mensagens em português, qualquer que seja o idioma do sistema
 sys.path.insert(0, str(RAIZ))
 
-from prumo_cli import claude, entrevista, estilo, importar, figma, formulario, geracao, gestao, mapear, projeto as mp, rastreio, seguranca, validacao  # noqa: E402
+from prumo_cli import claude, entrevista, estilo, importar, figma, formulario, geracao, gestao, mapear, projeto as mp, rastreio, resumo, seguranca, validacao  # noqa: E402
 from prumo_cli.cli import main  # noqa: E402
 from prumo_cli.util import ErroPrumo, gravar, ler  # noqa: E402
 
@@ -1335,6 +1335,52 @@ class TestGeracao(unittest.TestCase):
         self.assertIn("Texto colado do cliente.", novo)
         self.assertIn("- https://a.exemplo", novo)
         self.assertNotIn("[PREENCHER]", novo)
+
+
+class TestResumoCliente(unittest.TestCase):
+    """prumo resumo: texto curto para o cliente montado a partir dos documentos gerados."""
+
+    def test_resumo_a_partir_dos_documentos_gerados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "web-fullstack")
+            dados = copy.deepcopy(FORMULARIO)
+            dados["restricoes"] = {"prazo": "até março"}
+            dados["comercial"].update({"condicoes": "40% na assinatura", "garantia_dias": 30})
+            dados["comercial"]["marcos"][1]["data"] = "28/02"
+            formulario.salvar(p, dados)
+            geracao.gerar(p)
+            gestao.orcamento(p, valor_hora=100, contingencia=0)
+            r = resumo.resumo_cliente(p)
+            texto = r["texto"]
+            self.assertEqual(ler(p.docs / "resumo-cliente.txt"), texto)
+            self.assertEqual(r["faltando"], [])
+            self.assertTrue(texto.startswith("Projeto Teste\n"))
+            self.assertIn("- Catálogo: cadastrar produtos", texto)
+            self.assertIn("Fora do escopo: Emitir nota fiscal.", texto)
+            self.assertIn("- M2: Pedidos (28/02, pagamento 60%)", texto)
+            self.assertIn("Prazo: 28/02", texto)  # data do último marco
+            self.assertIn("Investimento: R$ ", texto)  # do docs/orcamento.md
+            self.assertIn("(40% na assinatura)", texto)
+            self.assertIn("Garantia: 30 dias", texto)
+            self.assertNotRegex(texto, r"PREENCHER|\*\*|<!--|\|")  # sem lacunas nem Markdown
+
+    def test_prazo_da_visao_e_lacunas_apontadas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "web-fullstack")
+            r = resumo.resumo_cliente(p)  # modelos ainda vazios
+            self.assertEqual(r["faltando"], ["entregável", "prazo"])
+            self.assertNotIn("PREENCHER", r["texto"])
+            formulario.salvar(p, {"restricoes": {"prazo": "até março"}})
+            geracao.gerar(p)
+            self.assertIn("Prazo: até março", resumo.resumo_cliente(p)["texto"])
+
+    def test_sem_documentos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = criar(tmp, "minimo")
+            for nome in (resumo.PROPOSTA, resumo.VISAO):
+                (p.docs / nome).unlink(missing_ok=True)
+            with self.assertRaises(ErroPrumo):
+                resumo.resumo_cliente(p)
 
 
 class TestEntrevista(unittest.TestCase):
