@@ -43,7 +43,7 @@ States: to do, in progress, in review, done.
 
 ## 4. Definition of Ready (DoR)
 
-- Use cases and screens of the story specified and without `[FILL]`.
+- Use cases and screens of the story specified and without gaps.
 - Verifiable acceptance criteria.
 - Dependencies identified.
 
@@ -53,4 +53,4 @@ States: to do, in progress, in review, done.
 - Automated tests covering the acceptance criteria (cases CT-xxx in 09-plano-de-testes.md).
 - `prumo validar` with no errors and traceability updated.
 - Compliance review done (skill `revisar-conformidade`).
-- Commit referencing the story (e.g. `feat(HU-001): ...`).
+- Commit referencing the story (e.g. `feat(HU-xxx): ...`).

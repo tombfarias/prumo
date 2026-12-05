@@ -1,0 +1,534 @@
+{
+  "versao": 1,
+  "negocio": {
+    "contexto": "Ferramenta de código aberto (MIT) para freelancers que usam o Claude Code. Roda na máquina do usuário, sem nuvem.",
+    "problema": {
+      "problema": "começar um projeto freelance com o Claude sem especificação nem regras",
+      "afeta": "o freelancer e o cliente dele",
+      "impacto": "tokens gastos planejando, código fora do combinado, escopo discutido depois da entrega",
+      "solucao": "especificação rastreável e um kit de agentes prontos antes da primeira linha de código"
+    },
+    "proposito": "Gerar a documentação prévia de um projeto freelance e o kit de skills, subagentes e hooks que faz o Claude Code executar direto, sem fase de planejamento. Depois, manter código e especificação alinhados por IDs.",
+    "objetivos": [
+      {
+        "descricao": "O Claude executa uma história sem replanejar",
+        "medida": "tarefas que começam pelo `prumo contexto` em vez de ler docs/ inteiro",
+        "meta": "todas as HU"
+      },
+      {
+        "descricao": "Especificação pronta sem escrever Markdown à mão",
+        "medida": "blocos dos documentos preenchidos por `prumo gerar`",
+        "meta": "todos os da seção 5.2 do formulário"
+      },
+      {
+        "descricao": "Instalação sem atrito",
+        "medida": "dependências externas do Prumo",
+        "meta": "zero"
+      }
+    ],
+    "referencias": []
+  },
+  "restricoes": {
+    "prazo": "",
+    "orcamento_cliente": "",
+    "tecnologia": "Só a biblioteca padrão do Python 3.9+; interface em HTML/CSS/JS puro; funciona offline",
+    "legal": "Repositório público (MIT): nada pessoal do autor nem da máquina dele vai para o GitHub"
+  },
+  "atores": [
+    {
+      "nome": "Freelancer",
+      "tipo": "humano",
+      "descricao": "Usa o Prumo pela CLI, pela interface ou pelo PowerShell",
+      "dispositivos": [
+        "computador"
+      ]
+    },
+    {
+      "nome": "Cliente",
+      "tipo": "humano",
+      "descricao": "Cliente do freelancer; aprova a especificação",
+      "dispositivos": []
+    },
+    {
+      "nome": "Claude Code",
+      "tipo": "sistema",
+      "descricao": "Agente que completa documentos e implementa, guiado pelo kit",
+      "dispositivos": []
+    },
+    {
+      "nome": "Figma",
+      "tipo": "sistema",
+      "descricao": "API REST e servidor MCP; opcional",
+      "dispositivos": []
+    },
+    {
+      "nome": "GitHub Actions",
+      "tipo": "sistema",
+      "descricao": "Roda os testes e gera os executáveis a cada push na main",
+      "dispositivos": []
+    }
+  ],
+  "funcionalidades": [
+    {
+      "id": "RF-001",
+      "acao": "criar um projeto a partir de um perfil, com documentos, kit do Claude e git",
+      "ator": "Freelancer",
+      "grupo": "Projetos",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/projeto.py"
+    },
+    {
+      "id": "RF-002",
+      "acao": "instalar o Prumo num projeto que já tem código sem sobrescrever arquivos",
+      "ator": "Freelancer",
+      "grupo": "Projetos",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/mapear.py",
+      "regras": [
+        "RN-005"
+      ]
+    },
+    {
+      "id": "RF-003",
+      "acao": "detectar linguagens, stack, comandos e arquivos-chave de um código existente sem executá-lo",
+      "ator": "Freelancer",
+      "grupo": "Projetos",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/mapear.py"
+    },
+    {
+      "id": "RF-004",
+      "acao": "listar perfis, ferramentas por linguagem e projetos recentes",
+      "ator": "Freelancer",
+      "grupo": "Projetos",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/cli.py"
+    },
+    {
+      "id": "RF-005",
+      "acao": "acrescentar ao projeto um documento do catálogo",
+      "ator": "Freelancer",
+      "grupo": "Projetos",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/projeto.py"
+    },
+    {
+      "id": "RF-006",
+      "acao": "preencher o formulário de especificação, com IDs atribuídos ao gravar",
+      "ator": "Freelancer",
+      "grupo": "Especificação",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/formulario.py",
+      "regras": [
+        "RN-003"
+      ]
+    },
+    {
+      "id": "RF-007",
+      "acao": "responder uma entrevista guiada que completa o formulário",
+      "ator": "Freelancer",
+      "grupo": "Especificação",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/entrevista.py"
+    },
+    {
+      "id": "RF-008",
+      "acao": "gerar os documentos a partir do formulário sem apagar o que foi editado",
+      "ator": "Freelancer",
+      "grupo": "Especificação",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/geracao.py",
+      "regras": [
+        "RN-004"
+      ]
+    },
+    {
+      "id": "RF-009",
+      "acao": "validar lacunas, diagramas Mermaid, IDs e estilo dos documentos",
+      "ator": "Freelancer",
+      "grupo": "Especificação",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/validacao.py",
+      "regras": [
+        "RN-002"
+      ]
+    },
+    {
+      "id": "RF-010",
+      "acao": "aprovar e liberar documentos",
+      "ator": "Freelancer",
+      "grupo": "Especificação",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/projeto.py",
+      "regras": [
+        "RN-001"
+      ]
+    },
+    {
+      "id": "RF-011",
+      "acao": "registrar decisões arquiteturais (ADR) e pedidos de mudança (CM)",
+      "ator": "Freelancer",
+      "grupo": "Especificação",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/projeto.py"
+    },
+    {
+      "id": "RF-012",
+      "acao": "gerar a matriz de rastreabilidade com os problemas de cobertura",
+      "ator": "Freelancer",
+      "grupo": "Rastreabilidade",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/rastreio.py"
+    },
+    {
+      "id": "RF-013",
+      "acao": "imprimir só a trilha de documentos ligada a um ou mais IDs",
+      "ator": "Claude Code",
+      "grupo": "Rastreabilidade",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/validacao.py"
+    },
+    {
+      "id": "RF-014",
+      "acao": "extrair os diagramas Mermaid para arquivos .mmd",
+      "ator": "Freelancer",
+      "grupo": "Rastreabilidade",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/validacao.py"
+    },
+    {
+      "id": "RF-015",
+      "acao": "instalar, comparar e regenerar o kit de skills, subagentes, hooks e settings.json",
+      "ator": "Freelancer",
+      "grupo": "Kit do Claude",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/projeto.py"
+    },
+    {
+      "id": "RF-016",
+      "acao": "exportar as instruções do projeto para Codex, Gemini, Copilot e Cursor",
+      "ator": "Freelancer",
+      "grupo": "Kit do Claude",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/gestao.py"
+    },
+    {
+      "id": "RF-017",
+      "acao": "enviar uma tarefa ao Claude Code em modo não interativo, com saída ao vivo e histórico",
+      "ator": "Freelancer",
+      "grupo": "Kit do Claude",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/claude.py"
+    },
+    {
+      "id": "RF-018",
+      "acao": "bloquear comandos destrutivos, leitura de segredos e edição de documentos aprovados",
+      "ator": "Claude Code",
+      "grupo": "Kit do Claude",
+      "prioridade": "Must",
+      "origem": "Código: templates/agentes/claude/hooks/guarda_comandos.py",
+      "regras": [
+        "RN-001"
+      ]
+    },
+    {
+      "id": "RF-019",
+      "acao": "exigir revisão da documentação e de segurança depois de uma mudança significativa",
+      "ator": "Claude Code",
+      "grupo": "Kit do Claude",
+      "prioridade": "Must",
+      "origem": "Código: templates/agentes/claude/hooks/revisao_pos_mudanca.py",
+      "regras": [
+        "RN-006"
+      ]
+    },
+    {
+      "id": "RF-020",
+      "acao": "somar as estimativas do backlog num orçamento",
+      "ator": "Freelancer",
+      "grupo": "Gestão",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/gestao.py"
+    },
+    {
+      "id": "RF-021",
+      "acao": "somar as horas trabalhadas registradas pelos hooks",
+      "ator": "Freelancer",
+      "grupo": "Gestão",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/gestao.py"
+    },
+    {
+      "id": "RF-022",
+      "acao": "fazer uma varredura estática de falhas comuns de segurança",
+      "ator": "Freelancer",
+      "grupo": "Gestão",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/seguranca.py"
+    },
+    {
+      "id": "RF-023",
+      "acao": "sincronizar o inventário de telas com um arquivo do Figma",
+      "ator": "Freelancer",
+      "grupo": "Gestão",
+      "prioridade": "Should",
+      "origem": "Código: prumo_cli/figma.py"
+    },
+    {
+      "id": "RF-024",
+      "acao": "operar o Prumo por uma interface gráfica local",
+      "ator": "Freelancer",
+      "grupo": "Acesso",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/servidor.py",
+      "regras": [
+        "RN-007"
+      ]
+    },
+    {
+      "id": "RF-025",
+      "acao": "usar a CLI e a interface em português ou inglês e criar projetos em inglês",
+      "ator": "Freelancer",
+      "grupo": "Acesso",
+      "prioridade": "Must",
+      "origem": "Código: prumo_cli/i18n.py"
+    },
+    {
+      "id": "RF-026",
+      "acao": "usar o Prumo pelo PowerShell",
+      "ator": "Freelancer",
+      "grupo": "Acesso",
+      "prioridade": "Should",
+      "origem": "Código: powershell/Prumo.psm1"
+    },
+    {
+      "id": "RF-027",
+      "acao": "instalar o Prumo no Windows por executável, sem Python",
+      "ator": "Freelancer",
+      "grupo": "Acesso",
+      "prioridade": "Should",
+      "origem": "Código: build.ps1"
+    },
+    {
+      "id": "RF-028",
+      "acao": "escolher no formulário quais skills e hooks entram no kit",
+      "ator": "Freelancer",
+      "grupo": "Formulário: fases 3 a 5",
+      "prioridade": "Could",
+      "origem": "Premissa: docs/formulario-de-especificacao.md, seção 9",
+      "beneficio": "instalar só o que o projeto usa e carregar menos descrições de skill por sessão",
+      "tamanho": "M"
+    },
+    {
+      "id": "RF-029",
+      "acao": "derivar o kit das respostas do formulário (integrações, login, stack)",
+      "ator": "Freelancer",
+      "grupo": "Formulário: fases 3 a 5",
+      "prioridade": "Could",
+      "origem": "Premissa: docs/formulario-de-especificacao.md, seção 9",
+      "beneficio": "receber skills e hooks já ajustados às integrações e à stack escolhidas",
+      "tamanho": "G"
+    },
+    {
+      "id": "RF-030",
+      "acao": "ver na aba Documentos se cada bloco veio do formulário ou foi editado",
+      "ator": "Freelancer",
+      "grupo": "Formulário: fases 3 a 5",
+      "prioridade": "Could",
+      "origem": "Premissa: docs/formulario-de-especificacao.md, seção 9",
+      "beneficio": "saber o que o Claude ou eu já editamos antes de gerar de novo",
+      "tamanho": "P"
+    },
+    {
+      "id": "RF-031",
+      "acao": "preencher o formulário com o Claude a partir das anotações do cliente",
+      "ator": "Freelancer",
+      "grupo": "Formulário: fases 3 a 5",
+      "prioridade": "Could",
+      "origem": "Premissa: docs/formulario-de-especificacao.md, seção 9",
+      "beneficio": "transformar anotações soltas em especificação sem digitar o formulário",
+      "tamanho": "G"
+    }
+  ],
+  "fora_do_escopo": [
+    "Serviço em nuvem, contas de usuário ou sincronização entre máquinas",
+    "Dependências externas (pip, npm) no próprio Prumo",
+    "Banco de dados: a especificação é Markdown versionado",
+    "Edição simultânea por várias pessoas"
+  ],
+  "regras": [
+    {
+      "id": "RN-001",
+      "regra": "Documento aprovado não muda; alteração só por pedido de mudança (CM)",
+      "exemplo": "o hook bloqueia Edit em docs/02-requisitos.md aprovado"
+    },
+    {
+      "id": "RN-002",
+      "regra": "Cada ID é definido uma única vez: primeira coluna de tabela ou título ### ID",
+      "exemplo": "RF-004 definido em 02-requisitos.md e só citado nos demais"
+    },
+    {
+      "id": "RN-003",
+      "regra": "ID atribuído ao gravar o formulário nunca é renumerado",
+      "exemplo": "apagar RF-003 deixa o buraco; o próximo é RF-010 se ultimo_id.RF = 9"
+    },
+    {
+      "id": "RN-004",
+      "regra": "Bloco prumo:gerado editado não é reescrito; só recebe itens novos",
+      "exemplo": "o Claude completou critérios em rf; `prumo gerar` só acrescenta RF-012"
+    },
+    {
+      "id": "RN-005",
+      "regra": "Num projeto existente nada do cliente é sobrescrito",
+      "exemplo": "CLAUDE.md do cliente ganha só um bloco com @CLAUDE.prumo.md"
+    },
+    {
+      "id": "RN-006",
+      "regra": "Mudança significativa obriga revisão de documentação e segurança antes de encerrar",
+      "exemplo": "3 arquivos de código ou 80 linhas alteradas"
+    },
+    {
+      "id": "RN-007",
+      "regra": "A interface só executa comandos da lista PERMITIDOS, com o token da sessão",
+      "exemplo": "chamada sem X-Prumo-Token: 403; corpo acima de 2 MB: 413"
+    }
+  ],
+  "glossario": [
+    {
+      "termo": "Perfil",
+      "definicao": "Modelo de projeto (api-rest, web-fullstack...) com documentos, stack sugerida e convenções"
+    },
+    {
+      "termo": "Kit",
+      "definicao": "Skills, subagentes, hooks e settings.json do Claude Code instalados em cada projeto"
+    },
+    {
+      "termo": "Lacuna",
+      "definicao": "Trecho marcado para completar: PREENCHER entre colchetes (FILL em inglês)"
+    },
+    {
+      "termo": "Bloco gerado",
+      "definicao": "Trecho entre os marcadores prumo:gerado, escrito a partir do formulário e selado com hash"
+    },
+    {
+      "termo": "Trilha",
+      "definicao": "Recorte da especificação ligado a um ID, impresso por `prumo contexto`"
+    },
+    {
+      "termo": "Projeto mapeado",
+      "definicao": "Projeto que já tinha código quando o Prumo foi instalado (`prumo mapear`)"
+    }
+  ],
+  "perguntas": [],
+  "casos_de_uso": [
+    {
+      "id": "UC-001",
+      "nome": "Criar e especificar um projeto novo",
+      "ator": "Freelancer",
+      "requisitos": [
+        "RF-001",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-014",
+        "RF-028",
+        "RF-029",
+        "RF-030",
+        "RF-031"
+      ]
+    },
+    {
+      "id": "UC-002",
+      "nome": "Mapear um projeto existente",
+      "ator": "Freelancer",
+      "requisitos": [
+        "RF-002",
+        "RF-003",
+        "RF-009"
+      ]
+    },
+    {
+      "id": "UC-003",
+      "nome": "Aprovar a especificação e controlar mudanças",
+      "ator": "Freelancer",
+      "requisitos": [
+        "RF-010",
+        "RF-011",
+        "RF-012"
+      ]
+    },
+    {
+      "id": "UC-004",
+      "nome": "Implementar uma história com o Claude",
+      "ator": "Freelancer",
+      "requisitos": [
+        "RF-013",
+        "RF-015",
+        "RF-016",
+        "RF-017",
+        "RF-018",
+        "RF-019",
+        "RF-022",
+        "RF-023"
+      ]
+    },
+    {
+      "id": "UC-005",
+      "nome": "Orçar e acompanhar horas",
+      "ator": "Freelancer",
+      "requisitos": [
+        "RF-020",
+        "RF-021"
+      ]
+    },
+    {
+      "id": "UC-006",
+      "nome": "Instalar e abrir o Prumo",
+      "ator": "Freelancer",
+      "requisitos": [
+        "RF-024",
+        "RF-025",
+        "RF-026",
+        "RF-027"
+      ]
+    }
+  ],
+  "entidades": [],
+  "tecnico": {
+    "stack": {},
+    "login": "",
+    "perfis_acesso": [],
+    "integracoes": [],
+    "rnf": []
+  },
+  "contato": {
+    "nome": "",
+    "email": "",
+    "telefone": ""
+  },
+  "interface": {
+    "biblioteca": "",
+    "tipografia": "",
+    "paleta": "",
+    "breakpoints": "",
+    "figma": "",
+    "telas": []
+  },
+  "comercial": {
+    "validade_dias": null,
+    "condicoes": "",
+    "garantia_dias": null,
+    "marcos": []
+  },
+  "entrevista": {
+    "respostas": {}
+  },
+  "ultimo_id": {
+    "RF": 31,
+    "RN": 7,
+    "UC": 6
+  }
+}

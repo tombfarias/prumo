@@ -78,7 +78,7 @@ Antes, cole o anúncio do cliente em **Importar anúncio** (ou `prumo importar`)
 | [Interface gráfica](docs/interface-grafica.md) | Telas, atalhos e funcionamento |
 | [PowerShell e Claude](docs/powershell-e-claude.md) | `prumo claude`, `Send-Claude`, `Invoke-PrumoTarefa`, automação |
 | [Agentes, skills e hooks](docs/agentes-skills-hooks.md) | O que é instalado em cada projeto e como personalizar |
-| [Rastreabilidade](docs/rastreabilidade.md) | Convenção de IDs, matriz, contexto compacto |
+| [Rastreabilidade](docs/ids-e-rastreabilidade.md) | Convenção de IDs, matriz, contexto compacto |
 | [Figma](docs/figma.md) | MCP, inventário de telas, FigJam |
 | [Segurança e mudanças](docs/seguranca-e-mudancas.md) | Mudanças significativas, revisão de segurança, aprovação e controle de escopo |
 | [Guia de escrita](docs/guia-de-escrita.md) | Regras de concisão dos documentos gerados e avisos de estilo |
@@ -88,6 +88,8 @@ Antes, cole o anúncio do cliente em **Importar anúncio** (ou `prumo importar`)
 | [Executável](docs/executavel.md) | Geração do `.exe` local e pelo GitHub Actions |
 | [Solução de problemas](docs/solucao-de-problemas.md) | Erros comuns e como resolver |
 | [Arquitetura do Prumo](docs/arquitetura-do-prumo.md) | Para quem vai evoluir o próprio Prumo |
+
+**Especificação do próprio Prumo**, feita com o Prumo (`prumo mapear` + formulário + `prumo gerar`): [visão](docs/01-visao.md), [requisitos](docs/02-requisitos.md), [casos de uso](docs/03-casos-de-uso.md), [sequência](docs/04-uml/sequencia.md), [backlog](docs/08-backlog.md), [plano de testes](docs/09-plano-de-testes.md), [segurança](docs/12-seguranca.md), [decisões (ADR)](docs/adr/), [mapa do código](docs/00-mapa-do-codigo.md) e [matriz de rastreabilidade](docs/rastreabilidade.md).
 
 ## In English
 

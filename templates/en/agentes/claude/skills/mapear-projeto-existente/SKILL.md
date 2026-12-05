@@ -32,7 +32,7 @@ description: Reverse-engineers a project that already has code and describes in 
 
 ## Rules
 
-- **Source of each item:** in the Source column of the requirements use `Code: path/file` (e.g. `Code: src/routes/orders.ts`). In the other documents, cite the file in backticks next to the item.
+- **Source of each item:** in the Source column of the requirements use `Code: path/file` (e.g. `Code: src/routes/orders.ts`); these rows do not become stories in `{{prumo}} gerar`. In the other documents, cite the file in backticks next to the item.
 - **Inferred is not confirmed:** behavior that looks like a bug, dead code or a rule with no clear reason becomes a question to the client (P-xx) and goes in as "Assumption", not as a firm requirement.
 - **Faithful to the real stack:** the architecture describes the stack in the code, not the one suggested by the profile. If the project uses a convention (names, folders, style), record it in `docs/07-arquitetura.md` so the next implementations follow it.
 - **Debts and risks:** problems found (outdated dependency, missing test, security flaw) go to the vision's risks or to `docs/12-seguranca.md` (SEG findings), never silently fixed.

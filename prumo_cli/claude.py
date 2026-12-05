@@ -25,7 +25,7 @@ AVISO_NAO_INTERATIVO = (
     "Onde precisaria perguntar algo sobre o negócio, registre a pergunta na tabela da seção 9 de docs/00-briefing.md e siga com o restante. "
     "Os comandos do Prumo (validar, rastreabilidade, orcamento) rodam automaticamente depois desta execução: "
     "ignore as instruções das skills de rodá-los e não tente executá-los. Para criar ADRs ou pedidos de mudança, copie o modelo "
-    "docs/adr/_modelo.md ou docs/mudancas/_modelo.md para o próximo número livre (ADR-001-titulo.md, CM-001-titulo.md). "
+    "docs/adr/_modelo.md ou docs/mudancas/_modelo.md para o próximo número livre (ADR-NNN-titulo.md, CM-NNN-titulo.md). "
     "Economize tokens: leia só o necessário, não releia o que já está no contexto e, ao preencher um modelo, reescreva o "
     "arquivo de uma vez em vez de fazer dezenas de edições pequenas. "
     "Termine com um resumo de no máximo 10 linhas em português: arquivos alterados, pendências e as perguntas novas mais "
@@ -50,7 +50,7 @@ REGRAS_ESPECIFICACAO = (
 DICAS_VALIDACAO = (
     "Como corrigir: \"definido de novo\" significa que o ID abre mais de um título ou primeira coluna de tabela; mantenha só a "
     "definição no documento dele e, nas outras ocorrências, cite o ID no meio do texto ou em outra coluna (ex.: "
-    "\"### Épico EP-01 — ...\", \"| Cobre | RF-001 |\"). \"Citado mas não está definido\": defina o item no documento dele ou "
+    "\"### Épico EP-NN — ...\", \"| Cobre | RF-NNN |\"). \"Citado mas não está definido\": defina o item no documento dele ou "
     "corrija a citação. Mermaid inválido: corrija a sintaxe do bloco. Não leia o código do Prumo; edite só os documentos."
 )
 

@@ -243,11 +243,18 @@ def visao_partes(d, cat, ctx):
 
 
 def visao_capacidades(d, cat, ctx):
-    return "\n".join(f"- **{g}:** " + "; ".join(f["acao"].strip() for f in fs) for g, fs in grupos(d))
+    # Uma frase por ação: o guia de escrita mede cada uma, não o grupo inteiro (limite de 40 palavras).
+    return "\n".join(f"- **{g}:** " + ". ".join(maiuscula(f["acao"]).rstrip(".") for f in fs) + "." for g, fs in grupos(d))
 
 
 def visao_dentro(d, cat, ctx):
-    return "\n".join(f"- {maiuscula(f['acao'])} ({f['id']})" for f in funcionalidades(d) if escopo_base(f))
+    # Só os IDs por grupo: as ações já estão em "Principais capacidades" e o texto completo, em 02-requisitos.
+    linhas = []
+    for g, fs in grupos(d):
+        ids = [f["id"] for f in fs if escopo_base(f)]
+        if ids:
+            linhas.append(f"- **{g}:** " + ", ".join(ids))
+    return "\n".join(linhas)
 
 
 def visao_fora(d, cat, ctx):
@@ -609,8 +616,14 @@ def arquitetura_seguranca(d, cat, ctx):
 
 # ---------------------------------------------------------------- 08-backlog
 
+def ja_implementada(f):
+    """Funcionalidade mapeada do código (origem "Código: arquivo"): já existe, não vira história nem épico."""
+    return str(f.get("origem", "")).strip().casefold().startswith(("código:", "codigo:", "code:"))
+
+
 def _epicos(d):
-    return [(f"EP-{n:02d}", g, fs) for n, (g, fs) in enumerate(grupos(d), 1)]
+    novos = [(g, [f for f in fs if not ja_implementada(f)]) for g, fs in grupos(d)]
+    return [(f"EP-{n:02d}", g, fs) for n, (g, fs) in enumerate([x for x in novos if x[1]], 1)]
 
 
 def backlog_epicos(d, cat, ctx):

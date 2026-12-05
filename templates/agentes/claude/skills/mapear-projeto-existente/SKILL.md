@@ -32,7 +32,7 @@ description: Faz a engenharia reversa de um projeto que já tem código e descre
 
 ## Regras
 
-- **Origem de cada item:** na coluna Origem dos requisitos use `Código: caminho/arquivo` (ex.: `Código: src/routes/pedidos.ts`). Nos demais documentos, cite o arquivo entre crases ao lado do item.
+- **Origem de cada item:** na coluna Origem dos requisitos use `Código: caminho/arquivo` (ex.: `Código: src/routes/pedidos.ts`); essas linhas não viram história no `{{prumo}} gerar`. Nos demais documentos, cite o arquivo entre crases ao lado do item.
 - **Inferido não é confirmado:** comportamento que parece bug, código morto ou regra sem motivo claro vira pergunta ao cliente (P-xx) e entra como "Premissa", não como requisito firme.
 - **Fidelidade à stack real:** a arquitetura descreve a stack que está no código, não a sugerida pelo perfil. Se o projeto usa uma convenção (nomes, pastas, estilo), registre-a em `docs/07-arquitetura.md` para as próximas implementações seguirem.
 - **Dívidas e riscos:** problemas encontrados (dependência desatualizada, falta de teste, falha de segurança) vão para os riscos da visão ou para `docs/12-seguranca.md` (achados SEG), nunca corrigidos em silêncio.

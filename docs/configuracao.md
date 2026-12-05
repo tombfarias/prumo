@@ -41,6 +41,7 @@ Na mesma pasta, o Prumo mantém `projetos.json` (projetos recentes) e `.janela/`
 | `hooks.caminhos_sensiveis` | Padrões extras (regex) que tornam qualquer mudança significativa |
 | `hooks.bloquear_dados_sensiveis` | `false` desliga o bloqueio de segredos (chaves, tokens) em qualquer arquivo e de CPF/cartão válidos em `docs/` (padrão: ligado; valores de teste conhecidos passam) |
 | `pastas_codigo` | Pastas varridas pela rastreabilidade e pela segurança |
+| `docs_ignorar` | Arquivos de `docs/` (padrões glob, relativos a `docs/`) fora da validação, do status e da rastreabilidade. `prumo mapear` preenche com o Markdown que o projeto já tinha em `docs/` |
 | `figma.ativo`, `figma.arquivo`, `figma.telas` | Integração com o Figma; `telas` mapeia nó do Figma → `TL-xxx` |
 | `orcamento.valor_hora`, `orcamento.contingencia_percentual` | Sobrescrevem o `freelancer.json` neste projeto |
 | `claude.modelo`, `claude.max_turnos` | Padrões para `prumo claude` |

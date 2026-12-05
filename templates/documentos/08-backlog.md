@@ -43,7 +43,7 @@ Estados: a fazer, em andamento, em revisão, concluída.
 
 ## 4. Definição de Preparado (DoR)
 
-- Casos de uso e telas da história especificados e sem `[PREENCHER]`.
+- Casos de uso e telas da história especificados e sem lacunas.
 - Critérios de aceite verificáveis.
 - Dependências identificadas.
 
@@ -53,4 +53,4 @@ Estados: a fazer, em andamento, em revisão, concluída.
 - Testes automatizados cobrindo os critérios de aceite (casos CT-xxx em 09-plano-de-testes.md).
 - `prumo validar` sem erros e rastreabilidade atualizada.
 - Revisão de conformidade feita (skill `revisar-conformidade`).
-- Commit referenciando a história (ex.: `feat(HU-001): ...`).
+- Commit referenciando a história (ex.: `feat(HU-xxx): ...`).

@@ -74,13 +74,19 @@ flowchart TB
 
 ## Decisões
 
-- **Sem dependências**: facilita o executável e evita quebrar a instalação do usuário.
-- **Templates como arquivos**: `templates/` é editável sem mexer em código; `{{chave}}` é o único mecanismo de modelo.
-- **IDs em Markdown puro**: a especificação continua legível e versionável; nenhum banco de dados.
-- **Hooks em Python sem dependências** e copiados para o projeto: funcionam na máquina de qualquer pessoa que abrir o projeto, mesmo sem o Prumo.
-- **`settings.json` gerado programaticamente** a partir de marcadores `HOOK:<nome>`: troca de Python ↔ `prumo.exe` sem duplicar o modelo.
-- **Prompt pela entrada padrão** ao chamar o Claude: imune a problemas de aspas no Windows.
-- **GUI por cima do `--json`**: qualquer coisa que a interface faz também pode ser feita por script.
+Registradas como ADR em [`adr/`](adr/), com contexto, alternativas e consequências:
+
+| ADR | Decisão |
+|---|---|
+| [ADR-001](adr/ADR-001-so-a-biblioteca-padrao-do-python.md) | Só a biblioteca padrão do Python |
+| [ADR-002](adr/ADR-002-modelos-como-arquivos-editaveis.md) | Modelos como arquivos editáveis (`templates/`) |
+| [ADR-003](adr/ADR-003-especificacao-em-markdown-com-ids.md) | Especificação em Markdown com IDs, sem banco |
+| [ADR-004](adr/ADR-004-hooks-copiados-para-cada-projeto.md) | Hooks copiados para cada projeto |
+| [ADR-005](adr/ADR-005-settings-json-gerado-por-codigo.md) | `settings.json` gerado por código (`HOOK:<nome>`) |
+| [ADR-006](adr/ADR-006-prompt-pela-entrada-padrao.md) | Prompt pela entrada padrão |
+| [ADR-007](adr/ADR-007-interface-por-cima-do-json.md) | Interface por cima do `--json` |
+
+Decisão nova: `python prumo.py adr "título"`.
 
 ## Testes
 

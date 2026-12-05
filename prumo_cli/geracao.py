@@ -42,6 +42,12 @@ def _h(texto):
     return hash_texto(texto)[:8]
 
 
+def _sem_marcadores(bloco):
+    """Texto do formulário que cita um marcador (`<!-- prumo:...`) fecharia o bloco antes da hora: vira texto."""
+    neutro = lambda t: t.replace("<!-- prumo:", "&lt;!-- prumo:")
+    return geradores.Bloco(neutro(bloco.texto), [(c, neutro(f)) for c, f in bloco.itens], bloco.modo)
+
+
 def _bloco(nome, conteudo):
     conteudo = conteudo.strip("\n") + "\n"
     return f"<!-- prumo:gerado:{nome} h={_h(conteudo)} -->\n{conteudo}<!-- prumo:gerado:fim -->"
@@ -317,6 +323,7 @@ def aplicar_blocos(texto, geradores_doc, dados, catalogos, ctx, modelo=None, sob
             return m.group(0)
         novo = geradores_doc[nome](dados, catalogos, ctx)
         bloco = novo if isinstance(novo, geradores.Bloco) else geradores.Bloco(novo or "")
+        bloco = _sem_marcadores(bloco)
         intacto = m.group(2) is not None and _h(m.group(3)) == m.group(2)
         if intacto or nome in sobrescrever:
             if not bloco.texto.strip():
