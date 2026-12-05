@@ -12,6 +12,7 @@ O nome vem do fio de prumo, a ferramenta que mantém a obra alinhada. No Prumo, 
 |---|---|
 | **Perfis de projeto** | API REST, aplicação web full-stack, sistema de gestão, site institucional, automação/bot, app mobile e mínimo, cada um com documentos, stack sugerida e convenções próprias |
 | **Projetos existentes e stacks livres** | `prumo mapear` detecta a stack de um código que já existe e instala o kit sem sobrescrever nada; `--stack` reconhece Go, Rust, Elixir, Ruby, Java, .NET e outras e ajusta comandos e convenções |
+| **Do anúncio à especificação** | `prumo importar` (ou **Importar anúncio** na interface) lê o anúncio do 99Freelas, preenche o formulário (com o Claude Code, se instalado, ou sem IA) e lista as perguntas que faltam; a entrevista guiada completa o resto |
 | **Especificação rastreável** | IDs `RF`, `RN`, `UC`, `TL`, `HU`, `CT`, `SEG`, `ADR`, `CM` ligados entre si e ao código; matriz de rastreabilidade gerada |
 | **UML completa e banco em Mermaid** | Os 14 diagramas da UML 2.5 (estruturais e comportamentais) e o diagrama ER, validados automaticamente |
 | **Kit de agentes** | Até 18 skills (do levantamento de requisitos à revisão de segurança), 4 subagentes e 7 hooks em cada projeto criado |
@@ -64,7 +65,7 @@ claude                        # no Claude Code, rode /especificar-projeto
 prumo status                  # prontidão dos documentos
 ```
 
-Antes, responda a **Entrevista guiada** (ou `prumo entrevista`) e preencha a aba **Formulário** da interface (e clique em **Gerar documentos**) ou cole o que o cliente disse em `docs/00-briefing.md`. Passo a passo completo em [Guia rápido](docs/guia-rapido.md); instalação detalhada em [Instalação](docs/instalacao.md).
+Antes, cole o anúncio do cliente em **Importar anúncio** (ou `prumo importar`), responda a **Entrevista guiada** (ou `prumo entrevista`) e preencha a aba **Formulário** da interface (e clique em **Gerar documentos**) ou cole o que o cliente disse em `docs/00-briefing.md`. Passo a passo completo em [Guia rápido](docs/guia-rapido.md); instalação detalhada em [Instalação](docs/instalacao.md).
 
 ## Documentação
 

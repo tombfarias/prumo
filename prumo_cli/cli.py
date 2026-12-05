@@ -7,7 +7,7 @@ import runpy
 import sys
 from pathlib import Path
 
-from . import i18n, claude, entrevista, figma, geracao, mapear, formulario, gestao, projeto as mod_projeto, rastreio, resumo, seguranca, validacao
+from . import i18n, claude, entrevista, importar, figma, geracao, mapear, formulario, gestao, projeto as mod_projeto, rastreio, resumo, seguranca, validacao
 from .util import (
     CONGELADO, RAIZ_KIT, VERSAO, ErroPrumo, configurar_console, formatar_horas, formatar_moeda, info,
     config_freelancer, ler, ler_json, gravar_json, tabela_console, agora_iso,
@@ -306,6 +306,40 @@ def cmd_entrevista(args):
                 return 0
     texto = [f"  + {x}" for x in r.get("aplicado", [])] + _texto_pergunta(r)
     saida(r, "\n".join(texto))
+    return 0
+
+
+def cmd_importar(args):
+    p = abrir_projeto(args)
+    if args.arquivo:
+        texto = ler(args.arquivo) if Path(args.arquivo).is_file() else None
+        if texto is None:
+            raise ErroPrumo(f"Arquivo não encontrado: {args.arquivo}")
+    elif not sys.stdin.isatty():
+        texto = sys.stdin.read()
+    else:
+        info("Cole o texto do anúncio e termine com uma linha vazia dupla (ou Ctrl+D / Ctrl+Z e Enter):")
+        linhas, vazias = [], 0
+        try:
+            while vazias < 2:
+                linha = input()
+                vazias = vazias + 1 if not linha.strip() else 0
+                linhas.append(linha)
+        except EOFError:
+            pass
+        texto = "\n".join(linhas)
+    usar = True if args.claude else False if args.sem_claude else None
+    r = importar.importar(p, texto, usar_claude=usar)
+    metodo = "Claude Code" if r["metodo"] == "claude" else "leitura local (sem IA)"
+    linhas = [f"Anúncio importado por {metodo}; cópia em {r['anuncio']}."]
+    if r["aviso"]:
+        linhas.append(r["aviso"])
+    linhas += [f"  + {x}" for x in r["aplicado"]] or ["  (nada novo: o formulário já tinha essas informações)"]
+    perguntas = importar.texto_perguntas(r)
+    if perguntas:
+        linhas += ["", "Perguntas para completar o projeto:", perguntas]
+    linhas += ["", "Próximo passo: prumo entrevista (responde as pendentes) e prumo gerar."]
+    saida(r, "\n".join(linhas))
     return 0
 
 
@@ -738,6 +772,11 @@ def montar_parser():
     s.add_argument("acao", nargs="?", default="perguntar", choices=["perguntar", "proxima", "responder", "pular", "reiniciar"])
     s.add_argument("id", nargs="?", help="em responder e pular: id da pergunta")
     s.add_argument("valor", nargs="*", help="em responder: a resposta (lista: uma por linha ou JSON)")
+    s = novo("importar", cmd_importar, "importa o anúncio do cliente (99Freelas...) para o formulário e lista as perguntas")
+    s.add_argument("--arquivo", "-a", help="arquivo UTF-8 com o texto (sem ele, lê a entrada padrão)")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--claude", action="store_true", help="exige o Claude Code (padrão: usa se estiver instalado)")
+    g.add_argument("--sem-claude", action="store_true", help="só a leitura local do texto, sem IA")
     novo("rastreabilidade", cmd_rastreabilidade, "gera docs/rastreabilidade.md")
     s = novo("contexto", cmd_contexto, "imprime só a trilha ligada a um ou mais IDs (economiza tokens)")
     s.add_argument("ids", nargs="+")

@@ -89,6 +89,13 @@ foi respondido, o que o formulário já tem nem o que não vale para o perfil; p
 anteriores (sem login, as de acesso somem). Lista: uma por linha ou JSON (`'["Cliente","Atendente"]'`); escolha: valor
 ou número da opção. `reiniciar` esquece as respostas, não o que já foi para o formulário.
 
+### `prumo importar [--arquivo ARQ] [--claude | --sem-claude]`
+Importa o anúncio do cliente (99Freelas, Workana ou mensagem) para o formulário e lista as perguntas que faltam para
+completar o projeto. Lê o texto de `--arquivo` ou da entrada padrão (num terminal, cole e termine com duas linhas
+vazias). Usa o Claude Code se estiver instalado; sem ele, ou se falhar, faz a leitura local do texto (sem IA).
+`--claude` exige o Claude; `--sem-claude` usa só a leitura local. Preenche só campos vazios; respostas a perguntas da
+entrevista acrescentam os mesmos itens que ela. Detalhes em [Formulário de especificação](formulario-de-especificacao.md), seção 3.2.
+
 ### `prumo gerar [--simular] [--sobrescrever DOC:BLOCO]`
 Preenche os documentos com o formulário: briefing, visão, requisitos (RF, RNF do catálogo e LGPD automática, RN,
 glossário), casos de uso (atores, diagrama, cabeçalho de cada UC), diagrama de classes, interface (design system,

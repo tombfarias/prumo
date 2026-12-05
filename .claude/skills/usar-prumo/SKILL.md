@@ -19,7 +19,7 @@ e mantém tudo rastreável por IDs. Repositório: https://github.com/tombfarias/
 
 1. `prumo novo <pasta> --perfil <id> --nome "..." --cliente "..." [--figma <url>]`
    Perfis: `api-rest`, `web-fullstack`, `sistema-gestao`, `site-institucional`, `wordpress`, `automacao-bot`, `app-mobile`, `minimo`.
-2. Registrar o material do cliente em `docs/00-briefing.md` (palavras do cliente, perguntas em aberto).
+2. Registrar o material do cliente: `prumo importar --arquivo anuncio.txt` preenche o formulário com o anúncio (99Freelas...) e lista as perguntas; o resto vai em `docs/00-briefing.md` (palavras do cliente, perguntas em aberto).
 3. Especificar: no Claude Code, `/especificar-projeto`; ou `prumo claude especificar` (etapas: requisitos, casos-de-uso,
    uml, banco, arquitetura, backlog, testes, proposta, com validação entre elas).
 4. Conferir: `prumo status`, `prumo validar`, `prumo rastreabilidade`, `prumo orcamento`.
